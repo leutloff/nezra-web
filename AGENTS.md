@@ -21,4 +21,4 @@ Guide users towards a well designed charging solution for their small fleet.
 - **Problem:** They want to invest in electric mobility infrastructure but lack the expertise, especially for calculating with volatile power production and consumption
 - **Solution:** We provide a guide for evaluating various scenarios to ensure a sound investment.
 
-Look: Nezra wordmark `./public/icon/nezra-logo-wordmark.png`), Bricolage headings, Lato body. Base Color is teal #2E6B70 (from the logo). Other colors and chrome come later.
+Look: [Nezra wordmark](./public/icon/nezra-logo-wordmark.png), Bricolage headings, Lato body. Base Color is teal #2E6B70 (from the logo). Other colors and chrome come later.
