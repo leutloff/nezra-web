@@ -29,6 +29,12 @@ npm-debug.log*
 # vercel
 .vercel
 
+# cursor
+.cursor
+
+# claude
+.claude
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
