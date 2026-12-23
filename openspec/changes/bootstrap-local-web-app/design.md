@@ -17,6 +17,7 @@ There is no existing package manifest, lockfile or application to migrate. The f
 3. **pnpm.** Pin an exact pnpm version in `package.json` (`packageManager`) and commit `pnpm-lock.yaml`. npm also supports locked installs, but pnpm matches the scaffold recommendation and its default dependency layout makes undeclared imports easier to spot. Use one package manager and one lockfile.
 4. **Vitest.** Use `vitest run` to exit after a single run. Render the synchronous page with React Testing Library in jsdom and assert the accessible heading and explanatory text. This exercises the actual page without launching a browser for every test. A browser-only suite would also cover routing but would add a browser installation to the test command. Check routing separately in a real browser.
 5. **`better-sqlite3` for future server-side storage only.** Its synchronous API suits a small local app and has a longer track record than the built-in `node:sqlite` alternative. The native dependency adds installation constraints, so defer installation, platform checks and all database work to the persistence proposal.
+6. **TypeScript 6, not 7.** Constrain `typescript` to `~6.0.3`. `eslint-config-next` 16.5.3 depends on `typescript-eslint`, which accepts TypeScript below 6.1 only and crashes `eslint` when TypeScript 7 is installed. An unconstrained install could select 7 and break `pnpm lint`. Move to 7 in a separate change once `typescript-eslint` supports it.
 
 ## Risks / Trade-offs
 
