@@ -4,9 +4,9 @@ Begin only after review and approval of the [proposal](proposal.md). The scaffol
 
 ## 1. Scaffold and start page
 
-- [ ] 1.1 In `package.json`, pin an exact Node 24 LTS patch as `devEngines.runtime` with `onFail: "download"`, and set `engines.node` and an exact pnpm `packageManager`. After the first install, verify `pnpm exec node --version` and `pnpm --version` match the pins, even when the system Node is a different version.
-- [ ] 1.2 Add Next.js, React, React DOM, TypeScript constrained to `~6.0.3` and their required types, configure strict `tsconfig.json` and a `dev` script, and generate `pnpm-lock.yaml`. Commit `tsconfig.json` with the values Next.js adds on the first `pnpm dev` (after 1.3), and verify a second run leaves it unchanged. Verify `pnpm install --frozen-lockfile` succeeds without changing the manifest or lockfile, and `pnpm exec tsc --version` reports 6.0.x.
-- [ ] 1.3 Add `app/layout.tsx`, a synchronous `app/page.tsx` for `/`, and `next.config.ts` with `agentRules: false` and `experimental.agentUpgrade: false`. Run `pnpm dev` and verify the page displays the Nezra heading and a short explanation of fleet charging planning without a database, and `git diff --exit-code AGENTS.md` passes.
+- [x] 1.1 In `package.json`, pin an exact Node 24 LTS patch as `devEngines.runtime` with `onFail: "download"`, and set `engines.node` and an exact pnpm `packageManager`. After the first install, verify `pnpm exec node --version` and `pnpm --version` match the pins, even when the system Node is a different version.
+- [x] 1.2 Add Next.js, React, React DOM, TypeScript constrained to `~6.0.3` and their required types, configure strict `tsconfig.json` and a `dev` script, and generate `pnpm-lock.yaml`. Commit `tsconfig.json` with the values Next.js adds on the first `pnpm dev` (after 1.3), and verify a second run leaves it unchanged. Verify `pnpm install --frozen-lockfile` succeeds without changing the manifest or lockfile, and `pnpm exec tsc --version` reports 6.0.x.
+- [x] 1.3 Add `app/layout.tsx`, a synchronous `app/page.tsx` for `/`, and `next.config.ts` with `agentRules: false` and `experimental.agentUpgrade: false`. Run `pnpm dev` and verify the page displays the Nezra heading and a short explanation of fleet charging planning without a database, and `git diff --exit-code AGENTS.md` passes.
 - [ ] 1.4 Add Vitest, jsdom and React Testing Library, update the lockfile and write a rendering test for the level-one heading and explanation. Verify `pnpm exec vitest run` passes and exits.
 
 ## 2. Quality checks
