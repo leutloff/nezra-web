@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 import Database from "better-sqlite3";
@@ -16,6 +16,19 @@ const latestVersion = migrations.at(-1)?.version ?? 0;
  * and applies every migration the file has not seen yet.
  */
 export function openDatabase(path: string): Db {
+  if (existsSync(path)) {
+    const existing = new Database(path, { readonly: true, fileMustExist: true });
+    try {
+      const version = existing.pragma("user_version", { simple: true }) as number;
+      if (version > latestVersion) {
+        throw new Error(
+          `Database ${path} is at migration ${version}, but this app only knows migrations up to ${latestVersion}.`,
+        );
+      }
+    } finally {
+      existing.close();
+    }
+  }
   mkdirSync(dirname(resolve(path)), { recursive: true });
   const db = new Database(path);
   try {
