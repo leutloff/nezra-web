@@ -13,7 +13,7 @@ Begin only after review and approval of the [proposal](proposal.md). Fonts, base
 
 ## 3. Site icons
 
-- [ ] 3.1 Declare `icons` in the `metadata` export of `app/layout.tsx` as in the [design](design.md), decision 5. Add a node-environment test that checks each icon and Apple touch icon URL from the [Site icons](specs/local-web-app/spec.md#requirement-site-icons) requirement, and that each file exists under `public/`. Temporarily remove the Apple icon entry and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- [x] 3.1 Declare `icons` in the `metadata` export of `app/layout.tsx` as in the [design](design.md), decision 5. Add a node-environment test that checks each icon and Apple touch icon URL from the [Site icons](specs/local-web-app/spec.md#requirement-site-icons) requirement, and that each file exists under `public/`. Temporarily remove the Apple icon entry and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
 
 ## 4. Completion gate
 
