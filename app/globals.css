@@ -1,0 +1,17 @@
+:root {
+  --nezra-teal: #2E6B70;
+}
+
+body {
+  font-family: "Lato", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  color: var(--nezra-teal);
+}
