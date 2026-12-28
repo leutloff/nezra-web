@@ -2,7 +2,7 @@
 
 ## Context
 
-The repository pins its tools in `package.json`: `packageManager` names pnpm 12.30.1, and `devEngines.runtime` names Node 24.24.0 with `onFail: "download"`, so pnpm fetches that Node version for every script (see the archived [bootstrap design](../archive/2026-12-28-bootstrap-local-web-app/design.md), decisions 2 and 3). The `dev`, `lint`, `typecheck` and `test` scripts exist. Storage is specified in [add-sqlite-storage](../add-sqlite-storage/specs/local-storage/spec.md) and its implementation is in progress on main.
+The repository pins its tools in `package.json`: `packageManager` names pnpm 12.30.1, and `devEngines.runtime` names Node 24.24.0 with `onFail: "download"`, so pnpm fetches that Node version for every script (see the archived [bootstrap design](../archive/2026-12-28-bootstrap-local-web-app/design.md), decisions 2 and 3). The `dev`, `lint`, `typecheck` and `test` scripts exist. Storage is specified in [add-sqlite-storage](../archive/2026-12-28-add-sqlite-storage/specs/local-storage/spec.md) and its implementation is in progress on main.
 
 ## Goals / Non-Goals
 
