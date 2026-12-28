@@ -4,20 +4,20 @@ Begin only after review and approval of the [proposal](proposal.md). Fonts, base
 
 ## 1. Fonts and base color
 
-- [ ] 1.1 Add `@fontsource-variable/bricolage-grotesque` and `@fontsource/lato` as dependencies. Verify `pnpm install --frozen-lockfile` then leaves the manifest and lockfile unchanged, and neither package asks to run an install script.
-- [ ] 1.2 Add `app/globals.css` with the `--nezra-teal` custom property, the body rule (Lato) and the heading rule (Bricolage Grotesque Variable, teal) from the [design](design.md), decision 2. Import the stylesheet, Lato `400.css` and `700.css` and the Bricolage variable font in `app/layout.tsx`. Add a node-environment test that reads every `.css` file under `app/` and checks the [One definition of the base color](specs/local-web-app/spec.md#scenario-one-definition-of-the-base-color) scenario and the exact family names. Temporarily add a second `#2e6b70` and confirm the test fails, then remove it. Verify `pnpm test` passes.
+- [x] 1.1 Add `@fontsource-variable/bricolage-grotesque` and `@fontsource/lato` as dependencies. Verify `pnpm install --frozen-lockfile` then leaves the manifest and lockfile unchanged, and neither package asks to run an install script.
+- [x] 1.2 Add `app/globals.css` with the `--nezra-teal` custom property, the body rule (Lato) and the heading rule (Bricolage Grotesque Variable, teal) from the [design](design.md), decision 2. Import the stylesheet, Lato `400.css` and `700.css` and the Bricolage variable font in `app/layout.tsx`. Add a node-environment test that reads every `.css` file under `app/` and checks the [One definition of the base color](specs/local-web-app/spec.md#scenario-one-definition-of-the-base-color) scenario and the exact family names. Temporarily add a second `#2e6b70` and confirm the test fails, then remove it. Verify `pnpm test` passes.
 
 ## 2. Wordmark heading
 
-- [ ] 2.1 Replace the h1 text with `next/image` showing `/icon/nezra-logo-wordmark.svg` (alt "Nezra", width 1517, height 560, `preload`, displayed 15rem wide), and add the h2 "Plan charging for your small fleet" before the explanation. Extend the start page test so that the h1, still named "Nezra", contains an image whose `src` ends in `nezra-logo-wordmark.svg`, and the h2 follows it. Temporarily drop the image's alt and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- [x] 2.1 Replace the h1 text with `next/image` showing `/icon/nezra-logo-wordmark.svg` (alt "Nezra", width 1517, height 560, `preload`, displayed 15rem wide), and add the h2 "Plan charging for your small fleet" before the explanation. Extend the start page test so that the h1, still named "Nezra", contains an image whose `src` ends in `nezra-logo-wordmark.svg`, and the h2 follows it. Temporarily drop the image's alt and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
 
 ## 3. Site icons
 
-- [ ] 3.1 Declare `icons` in the `metadata` export of `app/layout.tsx` as in the [design](design.md), decision 5. Add a node-environment test that checks each icon and Apple touch icon URL from the [Site icons](specs/local-web-app/spec.md#requirement-site-icons) requirement, and that each file exists under `public/`. Temporarily remove the Apple icon entry and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- [x] 3.1 Declare `icons` in the `metadata` export of `app/layout.tsx` as in the [design](design.md), decision 5. Add a node-environment test that checks each icon and Apple touch icon URL from the [Site icons](specs/local-web-app/spec.md#requirement-site-icons) requirement, and that each file exists under `public/`. Temporarily remove the Apple icon entry and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
 
 ## 4. Completion gate
 
-- [ ] 4.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`; each must exit zero. Run `pnpm dev` and open `/` in a browser:
+- [x] 4.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`; each must exit zero. Run `pnpm dev` and open `/` in a browser:
   - It responds with HTTP 200 and shows the wordmark as the heading.
   - The browser tab shows the Nezra favicon.
   - The computed font of the h2 is Bricolage Grotesque and that of the explanation is Lato.
