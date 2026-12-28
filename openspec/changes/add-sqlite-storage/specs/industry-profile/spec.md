@@ -59,7 +59,7 @@ The app MUST reject an industry name that is empty after trimming or longer than
 
 ### Requirement: Reject a duplicate industry
 
-The app MUST reject an industry whose trimmed name equals the name of a stored industry when upper and lower case are ignored, including letters outside A–Z such as "Ä". It MUST add no industry, keep the stored one unchanged, and show the message "This industry already exists."
+The app MUST reject an industry whose name matches a stored industry's name after trimming, Unicode NFC normalization and Unicode full case folding. Case variants in any script therefore count as duplicates, such as "ß" and "SS", or "Σ", "σ" and "ς". It MUST add no industry, keep the stored one unchanged, and show the message "This industry already exists."
 
 #### Scenario: Same name
 
@@ -79,6 +79,24 @@ The app MUST reject an industry whose trimmed name equals the name of a stored i
 
 - **GIVEN** an industry named "Bäckerei" is stored
 - **WHEN** the visitor adds "BÄCKEREI"
+- **THEN** the page shows the message "This industry already exists."
+
+#### Scenario: Case variants that change length
+
+- **GIVEN** an industry named "Straßenbau" is stored
+- **WHEN** the visitor adds "STRASSENBAU"
+- **THEN** the page shows the message "This industry already exists."
+
+#### Scenario: Greek final sigma
+
+- **GIVEN** an industry named "ΤΕΧΝΙΤΕΣ" is stored
+- **WHEN** the visitor adds "τεχνιτεσ"
+- **THEN** the page shows the message "This industry already exists."
+
+#### Scenario: Same letter in a different Unicode encoding
+
+- **GIVEN** an industry named "Bäckerei" is stored, with "ä" as one precomposed character
+- **WHEN** the visitor adds "Bäckerei" with "ä" written as "a" followed by a combining diaeresis
 - **THEN** the page shows the message "This industry already exists."
 
 ### Requirement: List the industries
