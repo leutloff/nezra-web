@@ -1,0 +1,34 @@
+# Design
+
+## Context
+
+The app is a Next.js 16 App Router project with a synchronous start page and Vitest tests in jsdom (see [local-web-app](../../specs/local-web-app/spec.md)). The archived [bootstrap design](../archive/2026-12-28-bootstrap-local-web-app/design.md) (decision 5) already chose `better-sqlite3` for server-side storage and deferred installation to this change. Package scripts run on the Node version pinned in `package.json`, which pnpm downloads. `.gitignore` already ignores `/data/*.sqlite` and its `-wal` and `-shm` files. Requirements are in [local-storage](specs/local-storage/spec.md) and [business-branch](specs/business-branch/spec.md).
+
+## Goals / Non-Goals
+
+**Goals:** One small, testable database module that every later feature reuses; a migration mechanism simple enough to read in one file; tests that never touch the developer's real database.
+
+**Non-Goals:** An ORM or query builder, a repository abstraction, connection pooling, concurrent writers across processes, and API routes.
+
+## Decisions
+
+1. **`better-sqlite3` as the driver.** Its synchronous API fits server components and Server Actions in a single local process, and it has a long track record. The built-in `node:sqlite` avoids a native build but is newer and its API is still changing. Keep the driver behind the database module so a later switch touches one file.
+2. **A single database module.** `lib/db/database.ts` exports `openDatabase(path)`, which creates the parent folder, opens the file, enables WAL mode and foreign keys, and runs the migrations. It also exports `getDatabase()`, which resolves `NEZRA_DB_PATH` or the default `data/nezra.sqlite` (relative to the working directory, the repository root under `pnpm dev`) and caches one connection per process on `globalThis`, so dev hot reloads do not open a new connection each time. Only server code imports it: the page and the Server Action. Next.js keeps `better-sqlite3` out of the server bundle by default; add it to `serverExternalPackages` only if the dev run shows otherwise.
+3. **Migrations as numbered SQL in TypeScript, tracked with `PRAGMA user_version`.** `lib/db/migrations.ts` exports an ordered list of `{ version, sql }`. On open, the app applies every migration above the database's `user_version`. Each migration and its `user_version` bump run in one transaction. If `user_version` is higher than the last known version, opening fails with an error that names both numbers, and the database is left unchanged. A `schema_migrations` table would also record names and dates, but nothing needs them yet. A migration tool such as Drizzle Kit or Knex adds a dependency and generated files for a one-table schema.
+4. **Schema: a single-row `branch` table.** Migration 1 creates `branch (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL, updated_at TEXT NOT NULL)`. Saving is an upsert of row 1. The branch will grow into an entity with sites, vehicles and chargers, so it gets its own table rather than a generic key/value table. A later migration can drop the single-row check when several branches are needed.
+5. **Branch logic separate from the web layer.** `lib/branch.ts` holds `validateBranchName(input)`, a pure function that trims the input and returns either the name or one of the spec's two error messages, plus `getBranchName(db)` and `saveBranchName(db, name)`, which take the connection as a parameter. Tests pass a temporary database directly.
+6. **Page structure.** `app/page.tsx` becomes an async server component. It calls `await connection()` so the route renders per request instead of at build time, reads the branch name, and renders `StartView`. `StartView` is a synchronous component that takes the name as a prop and renders the heading, explanation, the "Branch: …" or "No branch saved yet." line, and `BranchForm`. `BranchForm` is a small client component that uses `useActionState` with the Server Action `saveBranch` in `app/actions.ts`. The action validates the input, saves it, calls `revalidatePath("/")` and returns either an error message or success. The form posts natively, so saving also works before JavaScript loads. Tests render `StartView` directly. Rendering the async page in jsdom would need mocks for both Next.js and the database.
+7. **Tests use temporary databases.** Storage and branch tests run with `// @vitest-environment node` and create files under `fs.mkdtemp(os.tmpdir())`. A restart is modelled by closing the connection and opening the same file again. The Server Action test sets `NEZRA_DB_PATH` to a temporary file and mocks `next/cache`. The manual completion gate restarts the real dev server.
+
+## Risks / Trade-offs
+
+- [pnpm blocks dependency install scripts, so the native binary may be missing] → Allow `better-sqlite3`'s build in the pnpm workspace settings and check with `pnpm exec node -e "require('better-sqlite3')"` on the pinned Node version.
+- [No prebuilt binary for the pinned Node or platform, so a compiler would be needed] → Node 24 prebuilds exist for Linux, macOS and Windows on x64 and arm64. Record any toolchain requirement in the README if the install falls back to compiling.
+- [A test writes to the developer's real `data/nezra.sqlite`] → Tests always pass an explicit temporary path or set `NEZRA_DB_PATH`. The completion gate checks that `data/` is absent after `pnpm test` in a fresh checkout.
+- [A failed migration leaves a half-changed schema] → Each migration runs in a transaction together with its `user_version` bump.
+- [Opening the database on every request] → `getDatabase()` reuses one cached connection, and `better-sqlite3` reads are synchronous and fast for this data size.
+- [The start page no longer renders without a writable disk] → This is acceptable for a local app; an open failure surfaces as the Next.js error page in development.
+
+## Migration Plan
+
+There is no existing database. The first `pnpm dev` after this change creates `data/nezra.sqlite` at schema version 1. To roll back, revert the change and delete `data/nezra.sqlite`.
