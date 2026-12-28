@@ -18,7 +18,7 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
   - Names are trimmed, and adding keeps the earlier industries, listed in the order they were added.
   - Different names get different positive IDs.
   - Adding "Craftsmen" again, "  BAKERY  " next to "Bakery", and "BÄCKEREI" next to "Bäckerei" each return "This industry already exists.", add nothing and leave the stored name unchanged.
-  - `industryNameKey` gives equal keys for "Straßenbau" and "STRASSENBAU", for "Σ", "σ" and "ς", for "ſ" and "s", for "ﬀ" and "ff", and for a precomposed "ä" and "a" plus a combining diaeresis. It gives different keys for "Bakery" and "Bakers". Adding "τεχνιτεσ" next to "ΤΕΧΝΙΤΕΣ" is rejected as a duplicate.
+  - `industryNameKey` gives equal keys for "Straßenbau", "STRASSENBAU" and "STRAẞENBAU", for "Σ", "σ" and "ς", for "ſ" and "s", for "ﬀ" and "ff", and for a precomposed "ä" and "a" plus a combining diaeresis. It gives different keys for "Bakery" and "Bakers". Adding "τεχνιτεσ" next to "ΤΕΧΝΙΤΕΣ" is rejected as a duplicate.
   - IDs are unchanged after closing and reopening the file.
   - Whitespace-only input returns "Enter an industry name."
   - 101 characters return "Use at most 100 characters.", while exactly 100 characters are accepted.
