@@ -41,4 +41,4 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 ## Workflow follow-up
 
-- Archive the change after the pull request is reviewed and merged.
+- Archive the change only after all implementation tasks and the completion gate pass, and the implementation pull request is reviewed and merged.
