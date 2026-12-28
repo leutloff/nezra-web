@@ -49,7 +49,8 @@ The app stores its data in a SQLite database at `data/nezra.sqlite` in the repos
 To keep the database somewhere else, set `NEZRA_DB_PATH`:
 
 ```sh
-NEZRA_DB_PATH=/path/to/nezra.sqlite pnpm dev
+export NEZRA_DB_PATH=/path/to/nezra.sqlite
+pnpm dev
 ```
 
 To start over with an empty database, stop the app and delete the database with its journal files:
