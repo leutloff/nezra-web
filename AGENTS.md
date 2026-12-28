@@ -20,5 +20,6 @@ Guide users towards a well designed charging solution for their small fleet.
 - **Who:** Owners of a small business with a small vehicle fleet
 - **Problem:** They want to invest in electric mobility infrastructure but lack the expertise, especially for calculating with volatile power production and consumption
 - **Solution:** We provide a guide for evaluating various scenarios to ensure a sound investment.
+- **MVP scope:** [docs/mvp-scope.md](docs/mvp-scope.md) — read it before planning a Quick Check change.
 
 Look: [Nezra wordmark](./public/icon/nezra-logo-wordmark.png), Bricolage headings, Lato body. Base Color is teal #2E6B70 (from the logo). Other colors and chrome come later.

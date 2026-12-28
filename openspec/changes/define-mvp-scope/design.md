@@ -23,7 +23,7 @@ See the [proposal](proposal.md) for the motivation. Three constraints shape the 
 
 ### Content of the scope document
 
-**Goal:** A fleet owner picks an industry, adjusts tour and vehicles, and sees whether the fleet can charge at the depot within the 44 kW grid connection limit. The flow runs from the screen through the server to stored data. One screen, in German.
+**Goal:** A fleet owner picks an industry, adjusts tour and vehicles, and sees whether a 44 kW grid connection is enough to charge the fleet at the depot. The flow runs from the screen through the server to stored data. One screen, in German.
 
 **Essential frontend elements:**
 
@@ -70,7 +70,7 @@ See the [proposal](proposal.md) for the motivation. Three constraints shape the 
 | Topic | Applies | Why |
 | --- | --- | --- |
 | Consumption | The value in the consumption field, which starts at the vehicle class value | The business logic spec knows only the class, but the MVP lets visitors edit the value |
-| Real-world surcharge on consumption | None; only the 90 % charging efficiency applies | The surcharge exists on the prototype screen, not in the business logic spec |
+| Real-world surcharge on consumption | None; only the 90 % charging efficiency applies | Only the prototype's UI spec and screen add a surcharge, the business logic spec does not |
 | Weekdays | Only their number counts, and only for the weekly energy | The business logic spec does not credit days without a tour as extra charging time |
 | Charging power per vehicle | 11 kW | Product requirement in the preset file; the spec text also mentions 22 kW |
 | Saving | Shortly after the inputs stop changing | The prototype documents save on Calculate, which no longer exists |
