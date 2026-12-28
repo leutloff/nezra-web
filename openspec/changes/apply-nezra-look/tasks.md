@@ -4,8 +4,8 @@ Begin only after review and approval of the [proposal](proposal.md). Fonts, base
 
 ## 1. Fonts and base color
 
-- [ ] 1.1 Add `@fontsource-variable/bricolage-grotesque` and `@fontsource/lato` as dependencies. Verify `pnpm install --frozen-lockfile` then leaves the manifest and lockfile unchanged, and neither package asks to run an install script.
-- [ ] 1.2 Add `app/globals.css` with the `--nezra-teal` custom property, the body rule (Lato) and the heading rule (Bricolage Grotesque Variable, teal) from the [design](design.md), decision 2. Import the stylesheet, Lato `400.css` and `700.css` and the Bricolage variable font in `app/layout.tsx`. Add a node-environment test that reads every `.css` file under `app/` and checks the [One definition of the base color](specs/local-web-app/spec.md#scenario-one-definition-of-the-base-color) scenario and the exact family names. Temporarily add a second `#2e6b70` and confirm the test fails, then remove it. Verify `pnpm test` passes.
+- [x] 1.1 Add `@fontsource-variable/bricolage-grotesque` and `@fontsource/lato` as dependencies. Verify `pnpm install --frozen-lockfile` then leaves the manifest and lockfile unchanged, and neither package asks to run an install script.
+- [x] 1.2 Add `app/globals.css` with the `--nezra-teal` custom property, the body rule (Lato) and the heading rule (Bricolage Grotesque Variable, teal) from the [design](design.md), decision 2. Import the stylesheet, Lato `400.css` and `700.css` and the Bricolage variable font in `app/layout.tsx`. Add a node-environment test that reads every `.css` file under `app/` and checks the [One definition of the base color](specs/local-web-app/spec.md#scenario-one-definition-of-the-base-color) scenario and the exact family names. Temporarily add a second `#2e6b70` and confirm the test fails, then remove it. Verify `pnpm test` passes.
 
 ## 2. Wordmark heading
 
