@@ -4,7 +4,7 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 ## 1. Driver installation
 
-- [ ] 1.1 Add `better-sqlite3` as a dependency and `@types/better-sqlite3` as a dev dependency, and allow its install script in the pnpm workspace settings. Verify that `pnpm install --frozen-lockfile` then leaves the manifest, lockfile and workspace file unchanged, and that `pnpm exec node -e "require('better-sqlite3')"` exits zero on the pinned Node version.
+- [ ] 1.1 Add `better-sqlite3` as a dependency and `@types/better-sqlite3` as a dev dependency, and allow its install script in the pnpm workspace settings. Verify that `pnpm install --frozen-lockfile` then leaves the manifest, lockfile and workspace file unchanged, and that `pnpm exec node -e "const Database = require('better-sqlite3'); const db = new Database(':memory:'); db.close()"` exits zero on the pinned Node version.
 
 ## 2. Database and migrations
 
