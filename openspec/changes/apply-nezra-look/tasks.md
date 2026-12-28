@@ -9,7 +9,7 @@ Begin only after review and approval of the [proposal](proposal.md). Fonts, base
 
 ## 2. Wordmark heading
 
-- [ ] 2.1 Replace the h1 text with `next/image` showing `/icon/nezra-logo-wordmark.svg` (alt "Nezra", width 1517, height 560, `preload`, displayed 15rem wide), and add the h2 "Plan charging for your small fleet" before the explanation. Extend the start page test so that the h1, still named "Nezra", contains an image whose `src` ends in `nezra-logo-wordmark.svg`, and the h2 follows it. Temporarily drop the image's alt and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- [x] 2.1 Replace the h1 text with `next/image` showing `/icon/nezra-logo-wordmark.svg` (alt "Nezra", width 1517, height 560, `preload`, displayed 15rem wide), and add the h2 "Plan charging for your small fleet" before the explanation. Extend the start page test so that the h1, still named "Nezra", contains an image whose `src` ends in `nezra-logo-wordmark.svg`, and the h2 follows it. Temporarily drop the image's alt and confirm the test fails, then restore it. Verify `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
 
 ## 3. Site icons
 
