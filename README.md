@@ -55,7 +55,7 @@ NEZRA_DB_PATH=/path/to/nezra.sqlite pnpm dev
 To start over with an empty database, stop the app and delete the database with its journal files:
 
 ```sh
-rm -f data/nezra.sqlite*
+rm -f "${NEZRA_DB_PATH:-data/nezra.sqlite}" "${NEZRA_DB_PATH:-data/nezra.sqlite}-wal" "${NEZRA_DB_PATH:-data/nezra.sqlite}-shm"
 ```
 
 ## Project docs
