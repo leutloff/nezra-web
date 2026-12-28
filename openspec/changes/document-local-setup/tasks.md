@@ -8,7 +8,7 @@ Begin only after review and approval of the [proposal](proposal.md).
 
 ## 2. Completion gate
 
-- [ ] 2.1 Clone the branch into a new empty folder and follow the README word for word. `pnpm install --frozen-lockfile` exits zero, `pnpm exec node --version` reports v24.24.0, and `pnpm lint`, `pnpm typecheck` and `pnpm test` each exit zero. `pnpm dev` serves `/` with HTTP 200 and the Nezra heading. If the storage implementation has landed, `data/nezra.sqlite` exists afterwards; otherwise note in the pull request that this step is pending. Stop the server and confirm `git status --short` is empty, and that the `AGENTS.md` link renders as a link on GitHub.
+- [x] 2.1 Clone the branch into a new empty folder and follow the README word for word. `pnpm install --frozen-lockfile` exits zero, `pnpm exec node --version` reports v24.24.0, and `pnpm lint`, `pnpm typecheck` and `pnpm test` each exit zero. `pnpm dev` serves `/` with HTTP 200 and the Nezra heading. If the storage implementation has landed, `data/nezra.sqlite` exists afterwards; otherwise note in the pull request that this step is pending. Stop the server and confirm `git status --short` is empty, and that the `AGENTS.md` link renders as a link on GitHub.
 
 ## Workflow follow-up
 
