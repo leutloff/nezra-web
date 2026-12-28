@@ -2,7 +2,7 @@
 
 ## Context
 
-The app is a Next.js 16 App Router project. `app/layout.tsx` exports `metadata` with a title and description and has no stylesheet. `app/page.tsx` renders a text `<h1>Nezra</h1>` and an explanation, and Vitest tests it in jsdom (see [local-web-app](../../specs/local-web-app/spec.md)). `public/icon/` holds `favicon.ico` (16 and 32 pixels), `favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png`, the 180×180 `apple-touch-icon.png`, the Android icons and the wordmarks. `nezra-logo-wordmark.svg` is drawn with paths only, in teal `#2E6B70` and dark grey `#222222`, so it needs no font. The proposed [add-sqlite-storage](../add-sqlite-storage/design.md) change moves the start page content into a `StartView` component and leaves styling out of scope. Requirements are in the [spec delta](specs/local-web-app/spec.md).
+The app is a Next.js 16 App Router project. `app/layout.tsx` exports `metadata` with a title and description and has no stylesheet. `app/page.tsx` renders a text `<h1>Nezra</h1>` and an explanation, and Vitest tests it in jsdom (see [local-web-app](../../../specs/local-web-app/spec.md)). `public/icon/` holds `favicon.ico` (16 and 32 pixels), `favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png`, the 180×180 `apple-touch-icon.png`, the Android icons and the wordmarks. `nezra-logo-wordmark.svg` is drawn with paths only, in teal `#2E6B70` and dark grey `#222222`, so it needs no font. The proposed [add-sqlite-storage](../2026-12-28-add-sqlite-storage/design.md) change moves the start page content into a `StartView` component and leaves styling out of scope. Requirements are in the [spec delta](specs/local-web-app/spec.md).
 
 ## Goals / Non-Goals
 

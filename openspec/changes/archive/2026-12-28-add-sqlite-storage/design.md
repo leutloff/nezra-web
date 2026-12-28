@@ -2,7 +2,7 @@
 
 ## Context
 
-The app is a Next.js 16 App Router project with a synchronous start page and Vitest tests in jsdom (see [local-web-app](../../specs/local-web-app/spec.md)). The archived [bootstrap design](../archive/2026-12-28-bootstrap-local-web-app/design.md) (decision 5) already chose `better-sqlite3` for server-side storage and deferred installation to this change. Package scripts run on the Node version pinned in `package.json`, which pnpm downloads. `.gitignore` already ignores `/data/*.sqlite` and its `-wal` and `-shm` files. Requirements are in [local-storage](specs/local-storage/spec.md) and [industry-profile](specs/industry-profile/spec.md).
+The app is a Next.js 16 App Router project with a synchronous start page and Vitest tests in jsdom (see [local-web-app](../../../specs/local-web-app/spec.md)). The archived [bootstrap design](../2026-12-28-bootstrap-local-web-app/design.md) (decision 5) already chose `better-sqlite3` for server-side storage and deferred installation to this change. Package scripts run on the Node version pinned in `package.json`, which pnpm downloads. `.gitignore` already ignores `/data/*.sqlite` and its `-wal` and `-shm` files. Requirements are in [local-storage](specs/local-storage/spec.md) and [industry-profile](specs/industry-profile/spec.md).
 
 ## Goals / Non-Goals
 
