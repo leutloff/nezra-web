@@ -1,6 +1,6 @@
 # Tasks
 
-Begin only after review and approval of the [proposal](proposal.md). The storage, the branch value and the start page form are one slice with one completion gate.
+Begin only after review and approval of the [proposal](proposal.md). The storage, the industries and the start page form are one slice with one completion gate.
 
 ## 1. Driver installation
 
@@ -8,26 +8,26 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 ## 2. Database and migrations
 
-- [ ] 2.1 Add `lib/db/migrations.ts` with migration 1 (the `branch` table) and `lib/db/database.ts` with `openDatabase(path)` and the cached `getDatabase()` described in the [design](design.md). Write node-environment tests that use temporary files for the [local-storage](specs/local-storage/spec.md) scenarios: a missing folder is created, `NEZRA_DB_PATH` is honoured and nothing is written under `data/`, a new database ends at `user_version` 1, reopening runs no migration and keeps the data, a higher `user_version` fails with both numbers and leaves the file unchanged, and a value written before closing can be read after reopening. Verify `pnpm test` passes.
+- [ ] 2.1 Add `lib/db/migrations.ts` with migration 1 (the `industry` table) and `lib/db/database.ts` with `openDatabase(path)` and the cached `getDatabase()` described in the [design](design.md). Write node-environment tests that use temporary files for the [local-storage](specs/local-storage/spec.md) scenarios: a missing folder is created, `NEZRA_DB_PATH` is honoured and nothing is written under `data/`, a new database ends at `user_version` 1, reopening runs no migration and keeps the data, a higher `user_version` fails with both numbers and leaves the file unchanged, and a value written before closing can be read after reopening. Verify `pnpm test` passes.
 - [ ] 2.2 Temporarily break migration 1's SQL after a valid statement and confirm the test for a new database fails while the file stays at `user_version` 0, then restore it. Verify `pnpm test` passes.
 
-## 3. Branches
+## 3. Industries
 
-- [ ] 3.1 Add `lib/branch.ts` with `validateBranchName`, `listBranches` and `addBranch`. Test the [business-branch](specs/business-branch/spec.md) storage scenarios against a temporary database:
-  - A new database lists no branches.
-  - Names are trimmed, and adding keeps the earlier branches, listed in the order they were added.
-  - Adding the same name twice gives two branches with different positive IDs.
+- [ ] 3.1 Add `lib/industry.ts` with `validateIndustryName`, `listIndustries` and `addIndustry`. Test the [industry-profile](specs/industry-profile/spec.md) storage scenarios against a temporary database:
+  - A new database lists no industries.
+  - Names are trimmed, and adding keeps the earlier industries, listed in the order they were added.
+  - Adding the same name twice gives two industries with different positive IDs.
   - IDs are unchanged after closing and reopening the file.
-  - Whitespace-only input returns "Enter a branch name."
+  - Whitespace-only input returns "Enter an industry name."
   - 101 characters return "Use at most 100 characters.", while exactly 100 characters are accepted.
-  - A rejected name adds no branch.
+  - A rejected name adds no industry.
 
   Verify `pnpm test` passes.
 
 ## 4. Start page form
 
-- [ ] 4.1 Add the Server Action `createBranch` in `app/actions.ts`, the client component `BranchForm` and `StartView`, and make `app/page.tsx` an async page that calls `connection()` and reads the branches. Adapt the existing start page test to render `StartView`. Add tests:
-  - `StartView` shows "No branches saved yet." without branches, and "Hamburg North (ID 1)" followed by "Bremen (ID 2)" with two branches.
+- [ ] 4.1 Add the Server Action `createIndustry` in `app/actions.ts`, the client component `IndustryForm` and `StartView`, and make `app/page.tsx` an async page that calls `connection()` and reads the industries. Adapt the existing start page test to render `StartView`. Add tests:
+  - `StartView` shows "No industries saved yet." without industries, and "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)" in that order with three industries.
   - The action returns each validation message.
   - A valid add persists to a temporary `NEZRA_DB_PATH` and revalidates `/`.
   - The form's field is empty after a successful add.
@@ -36,7 +36,7 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`. Each must exit zero, and `data/` must not exist afterwards. Run `pnpm dev`, open `/` and verify HTTP 200, the Nezra heading and explanation, "No branches saved yet." and that `data/nezra.sqlite` now exists. Add "  Hamburg North  " and "Bremen", reload and verify "Hamburg North (ID 1)" and "Bremen (ID 2)". Stop and restart `pnpm dev` and verify both are still listed with the same IDs. Add an empty name and verify "Enter a branch name." while the list stays unchanged. Stop the server and confirm that `git status --short` is empty and `git diff --exit-code AGENTS.md` passes.
+- [ ] 5.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`. Each must exit zero, and `data/` must not exist afterwards. Run `pnpm dev`, open `/` and verify HTTP 200, the Nezra heading and explanation, "No industries saved yet." and that `data/nezra.sqlite` now exists. Add "  Care service  ", "Bakery" and "Craftsmen", reload and verify "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)". Stop and restart `pnpm dev` and verify all three are still listed with the same IDs. Add an empty name and verify "Enter an industry name." while the list stays unchanged. Stop the server and confirm that `git status --short` is empty and `git diff --exit-code AGENTS.md` passes.
 
 ## Workflow follow-up
 

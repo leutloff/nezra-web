@@ -1,0 +1,75 @@
+# Spec Delta
+
+## Purpose
+
+Lets a fleet owner record industries such as care service, bakery or craftsmen, each identified by a unique ID. Later changes attach each industry's typical fleet usage, such as shift plans, to these records.
+
+## ADDED Requirements
+
+### Requirement: Add an industry
+
+The start page SHALL offer a form with a text field labelled "Industry name" and an "Add industry" button. Adding stores a new industry with the entered name, after trimming surrounding whitespace, and keeps all existing industries. After a successful add, the field is empty again.
+
+#### Scenario: Add the first industry
+
+- **GIVEN** no industry is stored
+- **WHEN** the visitor enters "  Care service  " in "Industry name" and selects "Add industry"
+- **THEN** one industry named "Care service" is stored
+- **AND** the "Industry name" field is empty
+
+#### Scenario: Add another industry
+
+- **GIVEN** an industry named "Care service" is stored
+- **WHEN** the visitor adds "Bakery"
+- **THEN** two industries are stored, "Care service" and "Bakery"
+
+### Requirement: Unique industry ID
+
+Each industry SHALL receive a positive integer ID when it is added. No two industries MAY share an ID, and an industry's ID MUST NOT change. Industry names need not be unique; the ID tells industries with the same name apart.
+
+#### Scenario: Same name added twice
+
+- **GIVEN** an industry named "Craftsmen" is stored
+- **WHEN** the visitor adds "Craftsmen" again
+- **THEN** two industries named "Craftsmen" are stored
+- **AND** they have different IDs
+
+#### Scenario: IDs survive a restart
+
+- **GIVEN** industries "Care service" and "Bakery" are stored
+- **WHEN** the app is restarted with the same database file
+- **THEN** both industries are listed with the same IDs as before the restart
+
+### Requirement: Reject an invalid industry name
+
+The app MUST reject an industry name that is empty after trimming or longer than 100 characters, add no industry, and tell the visitor why.
+
+#### Scenario: Empty name
+
+- **GIVEN** an industry named "Bakery" is stored
+- **WHEN** the visitor adds a name consisting only of spaces
+- **THEN** the page shows the message "Enter an industry name."
+- **AND** "Bakery" is still the only stored industry
+
+#### Scenario: Name too long
+
+- **GIVEN** no industry is stored
+- **WHEN** the visitor adds a name of 101 characters
+- **THEN** the page shows the message "Use at most 100 characters."
+- **AND** no industry is stored
+
+### Requirement: List the industries
+
+The start page SHALL list all stored industries in the order they were added, each shown as "<name> (ID <id>)". When no industry is stored, the page MUST show "No industries saved yet." instead of the list.
+
+#### Scenario: Industries stored
+
+- **GIVEN** "Care service" was added with ID 1, then "Bakery" with ID 2 and "Craftsmen" with ID 3
+- **WHEN** the visitor opens `/`
+- **THEN** the page lists "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)" in that order
+
+#### Scenario: No industry stored
+
+- **GIVEN** no industry is stored
+- **WHEN** the visitor opens `/`
+- **THEN** the page shows "No industries saved yet."
