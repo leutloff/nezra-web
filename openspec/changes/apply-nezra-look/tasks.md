@@ -17,7 +17,7 @@ Begin only after review and approval of the [proposal](proposal.md). Fonts, base
 
 ## 4. Completion gate
 
-- [ ] 4.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`; each must exit zero. Run `pnpm dev` and open `/` in a browser:
+- [x] 4.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`; each must exit zero. Run `pnpm dev` and open `/` in a browser:
   - It responds with HTTP 200 and shows the wordmark as the heading.
   - The browser tab shows the Nezra favicon.
   - The computed font of the h2 is Bricolage Grotesque and that of the explanation is Lato.
