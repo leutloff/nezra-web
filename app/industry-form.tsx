@@ -26,6 +26,7 @@ export function IndustryForm({ action }: { action: IndustryFormAction }) {
         id="industry-name"
         name="name"
         type="text"
+        readOnly={pending}
         // React resets the form after the action; keep the rejected input so it can be corrected.
         defaultValue={state.status === "error" ? state.name : ""}
         aria-describedby={state.status === "error" ? "industry-error" : undefined}
