@@ -22,7 +22,7 @@ The app is a Next.js 16 App Router project with a synchronous start page and Vit
 
 ## Risks / Trade-offs
 
-- [pnpm blocks dependency install scripts, so the native binary may be missing] → Allow `better-sqlite3`'s build in the pnpm workspace settings and check with `pnpm exec node -e "require('better-sqlite3')"` on the pinned Node version.
+- [pnpm blocks dependency install scripts, so the native binary may be missing] → Allow `better-sqlite3`'s build in the pnpm workspace settings and check with `pnpm exec node -e "const Database = require('better-sqlite3'); const db = new Database(':memory:'); db.close();"` on the pinned Node version.
 - [No prebuilt binary for the pinned Node or platform, so a compiler would be needed] → Node 24 prebuilds exist for Linux, macOS and Windows on x64 and arm64. Record any toolchain requirement in the README if the install falls back to compiling.
 - [A test writes to the developer's real `data/nezra.sqlite`] → Tests always pass an explicit temporary path or set `NEZRA_DB_PATH`. The completion gate checks that `data/` is absent after `pnpm test` in a fresh checkout.
 - [A failed migration leaves a half-changed schema] → Each migration runs in a transaction together with its `user_version` bump.
