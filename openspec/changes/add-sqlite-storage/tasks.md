@@ -16,7 +16,8 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 - [ ] 3.1 Add `lib/industry.ts` with `validateIndustryName`, `listIndustries` and `addIndustry`. Test the [industry-profile](specs/industry-profile/spec.md) storage scenarios against a temporary database:
   - A new database lists no industries.
   - Names are trimmed, and adding keeps the earlier industries, listed in the order they were added.
-  - Adding the same name twice gives two industries with different positive IDs.
+  - Different names get different positive IDs.
+  - Adding "Craftsmen" again, "  BAKERY  " next to "Bakery", and "BÄCKEREI" next to "Bäckerei" each return "This industry already exists.", add nothing and leave the stored name unchanged.
   - IDs are unchanged after closing and reopening the file.
   - Whitespace-only input returns "Enter an industry name."
   - 101 characters return "Use at most 100 characters.", while exactly 100 characters are accepted.
@@ -28,7 +29,7 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 - [ ] 4.1 Add the Server Action `createIndustry` in `app/actions.ts`, the client component `IndustryForm` and `StartView`, and make `app/page.tsx` an async page that calls `connection()` and reads the industries. Adapt the existing start page test to render `StartView`. Add tests:
   - `StartView` shows "No industries saved yet." without industries, and "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)" in that order with three industries.
-  - The action returns each validation message.
+  - The action returns each validation message and "This industry already exists." for a duplicate.
   - A valid add persists to a temporary `NEZRA_DB_PATH` and revalidates `/`.
   - The form's field is empty after a successful add.
 
@@ -36,7 +37,7 @@ Begin only after review and approval of the [proposal](proposal.md). The storage
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`. Each must exit zero, and `data/` must not exist afterwards. Run `pnpm dev`, open `/` and verify HTTP 200, the Nezra heading and explanation, "No industries saved yet." and that `data/nezra.sqlite` now exists. Add "  Care service  ", "Bakery" and "Craftsmen", reload and verify "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)". Stop and restart `pnpm dev` and verify all three are still listed with the same IDs. Add an empty name and verify "Enter an industry name." while the list stays unchanged. Stop the server and confirm that `git status --short` is empty and `git diff --exit-code AGENTS.md` passes.
+- [ ] 5.1 In a fresh checkout with the pinned pnpm, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`. Each must exit zero, and `data/` must not exist afterwards. Run `pnpm dev`, open `/` and verify HTTP 200, the Nezra heading and explanation, "No industries saved yet." and that `data/nezra.sqlite` now exists. Add "  Care service  ", "Bakery" and "Craftsmen", reload and verify "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)". Stop and restart `pnpm dev` and verify all three are still listed with the same IDs. Add "bakery" and verify "This industry already exists.", then add an empty name and verify "Enter an industry name."; the list stays unchanged both times. Stop the server and confirm that `git status --short` is empty and `git diff --exit-code AGENTS.md` passes.
 
 ## Workflow follow-up
 
