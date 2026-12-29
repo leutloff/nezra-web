@@ -77,7 +77,9 @@ SQLite, NZR-18 is not finished and this change waits.
   pull request description tells developers to delete the folder. It holds only
   test data.
 - [A SQLite mention is missed] → The completion gate searches all tracked files
-  except the archive, this change and the spec it retires, ignoring case.
+  except the archive, this change and the spec it retires, ignoring case. It
+  also leaves out the open change `add-quick-check-storage`, whose proposal
+  names the SQLite storage only as unaffected. That change owns its text.
 
 ## Migration Plan
 

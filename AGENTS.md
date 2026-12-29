@@ -22,8 +22,8 @@ Guide users towards a well designed charging solution for their small fleet.
 ## Stack
 
 - TypeScript throughout, `strict`.
-- We start with a local web app. A refresh keeps the data: new shared data goes
-  to Supabase, existing local data remains in SQLite until NZR-15.
+- We start with a local web app. A refresh keeps the data: shared data goes to
+  Supabase.
 - Schema changes are migrations in `supabase/migrations/`. Access Supabase only
   through `lib/backend/`.
 - A slice is done when lint, typecheck, and tests all pass. Drive them from

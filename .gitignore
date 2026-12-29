@@ -47,8 +47,3 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
-
-# local database
-/data/*.sqlite
-/data/*.sqlite-wal
-/data/*.sqlite-shm
