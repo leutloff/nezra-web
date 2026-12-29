@@ -91,7 +91,7 @@ Begin only after review and approval of the [proposal](proposal.md). Groups 1 to
 
 ## 7. Completion gate
 
-- [ ] 7.1 Clone the branch into a new empty folder and follow the README word
+- [x] 7.1 Clone the branch into a new empty folder and follow the README word
   for word with the local stack. Before starting the stack and without
   `.env.local`, `pnpm lint`, `pnpm typecheck` and `pnpm test` exit zero, `/`
   responds with 200 and `/api/health` with 503. With the stack and the
