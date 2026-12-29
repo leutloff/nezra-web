@@ -8,6 +8,8 @@ Guide users towards a well designed charging solution for their small fleet.
   not paste the whole manual here.
 - Always OpenSpec. Every change lives in `openspec/`: propose → review → apply
   one slice. Code only from a change.
+- Run the OpenSpec CLI as `pnpm exec openspec`, also where a skill says
+  `openspec`.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.

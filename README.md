@@ -48,6 +48,17 @@ A slice is done when all three pass. `pnpm lint` checks the code and all
 Markdown files; `pnpm lint:md` checks only the Markdown. Lines wrap at 80
 characters.
 
+## OpenSpec
+
+Every change is planned in [openspec/](openspec/) first. `pnpm install` also
+installs the OpenSpec CLI. List the open changes and check all changes and
+specs:
+
+```sh
+pnpm exec openspec list
+pnpm exec openspec validate --all --strict
+```
+
 ## Local data
 
 The app stores its data in a SQLite database at `data/nezra.sqlite` in the
