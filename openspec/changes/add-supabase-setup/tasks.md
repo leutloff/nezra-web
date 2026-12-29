@@ -64,10 +64,11 @@ Begin only after review and approval of the [proposal](proposal.md). Groups 1 to
 
 ## 5. Project documentation
 
-- [ ] 5.1 In `AGENTS.md`, replace the SQLite sentence with: persist with
-  Supabase so a refresh keeps the data; schema changes are migrations in
-  `supabase/migrations/`; access Supabase only through `lib/backend/`;
-  SQLite remains only until NZR-15. Add `pnpm test:db` to the definition of
+- [ ] 5.1 In `AGENTS.md`, say that existing local data remains in SQLite until
+  NZR-15 while new shared data uses Supabase; schema changes are migrations in
+  `supabase/migrations/`; access Supabase only through `lib/backend/`. Add
+  `pnpm test:db` to the definition of done for slices that touch
+  `lib/backend/` or `supabase/`. Verify that no other line changes.
   done for slices that touch `lib/backend/` or `supabase/`. Verify that no
   other line changes.
 - [ ] 5.2 Add a Supabase section to `README.md`: container runtime as a
