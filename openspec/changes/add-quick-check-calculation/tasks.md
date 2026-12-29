@@ -49,7 +49,7 @@ form one slice with one completion gate. No task needs a database.
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh checkout, run `pnpm install --frozen-lockfile`,
+- [x] 5.1 In a fresh checkout, run `pnpm install --frozen-lockfile`,
   `pnpm lint`, `pnpm typecheck` and `pnpm test`; each must exit zero. Match
   every scenario in the [spec](specs/quick-check-calculation/spec.md) and TC1 to
   TC8 to a test, and list the pairs in the pull request. Confirm that the
@@ -61,5 +61,5 @@ form one slice with one completion gate. No task needs a database.
 
 - Before NZR-19 is applied, update `add-quick-check-storage`: a second tour in
   the table and the spec, and the names and codes from this change.
-- Archive the change only after the implementation pull request is reviewed and
-  merged. NZR-17 is done only then.
+- Archive the change in the last commit of the implementation pull request, as
+  `AGENTS.md` requires. NZR-17 is done once that pull request is merged.
