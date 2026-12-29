@@ -6,11 +6,20 @@ See the [proposal](proposal.md) for motivation and prerequisites, and the
 [spec](specs/quick-check-storage/spec.md) for requirements. What shapes the
 approach:
 
-- `main` has no Supabase client, no calculation and no `industries` table yet.
-  For NZR-16 this design follows its
-  [approved plan](../archive/2026-12-29-add-supabase-setup/design.md),
-  which is not implemented yet. Names from NZR-17 and NZR-18 are assumptions.
-  Task 1.1 checks all of them before any code is written.
+- NZR-16, NZR-17 and NZR-18 are merged, and this design uses their names:
+  - `lib/backend/supabase/server.ts` and `client.ts` each export
+    `createClient()`, for the server and the browser. ESLint forbids importing
+    them outside `lib/backend/`.
+  - `runQuickCheck(input: unknown)` in `lib/quick-check/run-quick-check.ts`
+    validates and calculates. It returns `{ ok: true, input, result }` or
+    `{ ok: false, errors }`, with `{ field, code }` for each invalid field.
+  - Its input has a list `tours` with one or two entries of `{ start, end }` as
+    `HH:MM`, and the number `workDaysPerWeek`, not the selected days.
+  - The reason codes are `NO_CAPACITY_LEFT`, `VEHICLE_WINDOW_TOO_SHORT` and
+    `GRID_LIMIT_EXCEEDED`. The version of the constants is a text, now `1.0.0`.
+  - `industries.id` is a `bigint`. The table holds an optional second tour in
+    two nullable columns, `work_days` as ISO days, and the enum
+    `public.vehicle_class`.
 - The [MVP scope](../../../docs/mvp-scope.md) sets the input limits, makes
   consumption an editable input, and shows every text in German and English.
 - Supabase gives anonymous users the database role `authenticated` and marks
@@ -46,8 +55,8 @@ between browser tabs, and realtime updates.
    may insert and update only the input and result columns. `owner_id` defaults
    to `auth.uid()`, `id` and `created_at` have defaults, and a trigger sets
    `updated_at`. Otherwise a direct request could take over an owner or extend
-   the retention period. The trigger fires on updates of the tour, vehicle and
-   result columns, but not when only `industry_id` changes. Deleting an industry
+   the retention period. The trigger fires on updates of every input and result
+   column, including the second tour, except `industry_id`. Deleting an industry
    (decision 7) therefore neither renews the retention period nor changes which
    check is the latest.
 4. **The guarantee that a result matches its inputs covers saves through the
@@ -58,31 +67,45 @@ between browser tabs, and realtime updates.
    a serious one. A second implementation of the calculation in SQL would drift
    from the first. Table constraints still reject values outside the allowed
    ranges and a decision that contradicts its reasons.
-5. **One table with a column per input.**
+5. **One table with a column per input.** Every column is not null, except
+   `industry_id` and the two columns of the second tour.
 
    - `id`: `uuid`; primary key, `gen_random_uuid()`
-   - `owner_id`: `uuid`; not null, references `auth.users`, on delete cascade
-   - `industry_id`: type of `industries.id`; references `industries`, on delete
-     set null
-   - `tour_start`, `tour_end`: `time`; not null, different from each other
-   - `km_per_day`: `double precision`; 1 to 1000
-   - `weekdays`: `smallint[]`; 1 to 7 entries, each 1 (Monday) to 7 (Sunday)
+   - `owner_id`: `uuid`; references `auth.users`, on delete cascade
+   - `industry_id`: `bigint`; nullable, references `industries`, on delete set
+     null
+   - `tour_start`, `tour_end`: `time`; in 5-minute steps before 24:00, different
+     from each other
+   - `second_tour_start`, `second_tour_end`: `time`; both null or both set, in
+     5-minute steps before 24:00, with a break before and after the first tour
+   - `km_per_day`: `double precision`; 1 to 1000, both tours together
+   - `work_days`: `smallint[]`; 1 to 7 entries, each 1 (Monday) to 7 (Sunday),
+     none twice and none null
    - `vehicle_count`: `smallint`; 1 to 50
-   - `vehicle_class_id`: `text`; not null
+   - `vehicle_class`: `public.vehicle_class`
    - `consumption_kwh_per_100_km`: `double precision`; 1 to 200
    - `decision`: `text`; `GO` or `NO_GO`; `GO` exactly when `reasons` is empty
-   - `reasons`: `text[]`; not null
-   - `total_power_kw`: `double precision`; not null, not rounded
-   - `constants_version`: `text`; not null
-   - `created_at`, `updated_at`: `timestamptz`; not null, `now()`
+   - `reasons`: `text[]`
+   - `total_power_kw`: `double precision`; not rounded
+   - `constants_version`: `text`
+   - `created_at`, `updated_at`: `timestamptz`; `now()`
 
    Indexes on `(owner_id, updated_at desc)` for the latest check, and on
    `updated_at` for the cleanup. A single JSON column would need fewer
    migrations but no constraint could check it.
 
+   The second tour has the same two columns as in `industries`. A child table
+   for tours would need its own access rules and a transaction for every save.
+   The constraints for tours and work days are copied from the `industries`
+   migration with their names, including the comparison across midnight: in
+   seconds after the first tour's start, first end < second start < second end.
+   `validateInput` applies the same rule, so the database accepts every check
+   that the app accepts.
+
 6. **Store the selected weekdays, not only their number.** The calculation needs
-   the number, but NZR-24 has to restore the selection in the form. The server
-   counts them for the calculation.
+   the number, but NZR-24 has to restore the selection in the form. The Server
+   Actions therefore take `workDays` in place of `workDaysPerWeek`. The server
+   checks the days and passes their number to `runQuickCheck`.
 7. **Keep checks when an industry is deleted.** Blocking the deletion would let
    any visitor's check stop the admin, and deleting the checks would lose
    visitor data. All values copied from the industry are in the check anyway.
@@ -90,7 +113,15 @@ between browser tabs, and realtime updates.
 8. **Four Server Actions over one backend module.** NZR-16 keeps all Supabase
    access in `lib/backend/`, whose public modules never return a Supabase
    client. `lib/backend/supabase/quick-checks.ts` therefore holds the queries
-   and takes a client, so tests can pass the client of any visitor.
+   and takes a client, so tests can pass the client of any visitor. It also
+   translates between `tours` and the four tour columns:
+
+   - Without a second tour, it writes null to both columns explicitly. The
+     Supabase client leaves out `undefined` values, so an update would otherwise
+     keep the old second tour.
+   - Reading turns `06:00:00` from the database back into `06:00`, the only
+     format that `runQuickCheck` accepts.
+
    `lib/backend/quick-checks.ts` calls it with the client of the current
    request, and `lib/backend/visitor.ts` holds `ensureVisitor()` for the
    browser. `app/quick-check-actions.ts` exports `createQuickCheck`,
@@ -101,11 +132,15 @@ between browser tabs, and realtime updates.
    makes the session-refreshing proxy unnecessary that the NZR-16 plan expects
    from this change; it would run on every request to serve four actions.
 9. **Expected failures are return values.** Each action returns
-   `{ ok: true, … }` or `{ ok: false, error }`.
-   `error` is `invalid_input` with the affected fields, `unknown_industry`,
-   `no_visitor`, `not_found` or `unavailable`. These are codes, since the
-   visible texts exist in two languages and belong to NZR-24. An update or
-   delete that affects no row is `not_found`, whether the check is missing or
+   `{ ok: true, … }` or `{ ok: false, error }`. `error` is `invalid_input`,
+   `unknown_industry`, `no_visitor`, `not_found` or `unavailable`. These are
+   codes, since the visible texts exist in two languages and belong to NZR-24.
+   `invalid_input` comes with `errors`, the list from `runQuickCheck`, so a
+   wrong second tour is reported on `tours.1`. Invalid work days are reported in
+   the same list as `{ field: "workDays", code: "INVALID_WORK_DAYS" }`, in place
+   of an error for `workDaysPerWeek`. `unavailable` is returned after at most 5
+   seconds and its cause is logged, as in `lib/backend/industries.ts`. An update
+   or delete that affects no row is `not_found`, whether the check is missing or
    belongs to someone else. The foreign key on `industry_id` detects an unknown
    industry without a separate query.
 10. **Retention: 12 months after the last change, enforced by a daily database
@@ -120,13 +155,22 @@ between browser tabs, and realtime updates.
     `*.db.test.ts` and run with `pnpm test:db`; tests that need no database stay
     in `pnpm test`. Access rules cannot be proven with mocks. Tests sign in two
     real anonymous visitors, and use `pg` as the database owner only to backdate
-    rows and run the cleanup. The local sign-in limit is raised, because a few
-    test runs would otherwise use up 30 sign-ins per hour.
+    rows and run the cleanup. The local secret key from the global setup cannot
+    do that, because the API exposes neither `auth.users` nor the `private`
+    schema. The global setup therefore also provides the database address from
+    `supabase status`. The local sign-in limit is raised, because a few test
+    runs would otherwise use up 30 sign-ins per hour.
+
+    Test files run one after another (`fileParallelism: false`). The tests of
+    NZR-18 expect exactly four industries and delete any other, so they would
+    clash with a test that adds an industry for its checks at the same time.
 
 ## Risks / Trade-offs
 
-- [NZR-16, NZR-17 or NZR-18 turn out differently than assumed] → Task 1.1
-  compares them with this design and updates the change before coding.
+- [The tour and limit rules exist in `validateInput`, `industries` and
+  `quick_checks`] → A changed rule needs a migration for both tables. If one is
+  forgotten, the save fails instead of storing a wrong value. The type checker
+  compares the vehicle classes with the generated enum.
 - [Clearing cookies or switching browsers loses access to the checks] → Inherent
   to working without registration. The checks expire after 12 months, and the
   notice in NZR-24 has to say so.
@@ -149,9 +193,8 @@ between browser tabs, and realtime updates.
 
 ## Migration Plan
 
-1. Merge after the prerequisites. No screen uses the functions yet, so visitors
-   see no change.
+1. Merge. No screen uses the functions yet, so visitors see no change.
 2. Switch on anonymous sign-ins in the hosted project's dashboard, then apply
-   the migrations with `pnpm supabase db push --remote`, as NZR-16 plans it.
+   the migrations with `pnpm supabase db push --remote`, as the README says.
 3. Roll back with a new migration that unschedules the job and drops the
    function and the table. Before NZR-24 is live, this loses no visitor data.

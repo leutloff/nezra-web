@@ -15,7 +15,8 @@ save and restore them from the screen.
   just before the first save, needs no login and holds no name or email address.
   Opening the page creates nothing.
 - Add a `quick_checks` table with owner, industry, all inputs, decision,
-  reasons, total power, version of the constants and timestamps.
+  reasons, total power, version of the constants and timestamps. The inputs
+  include an optional second tour per day.
 - Let the database enforce that visitors create, read, update and delete only
   their own checks.
 - Add server functions to create a check, read the visitor's latest check,
@@ -28,16 +29,14 @@ Out of scope: any visible change, automatic saving, the delete button and the
 privacy notice (all NZR-24), a list of all checks, sharing checks, accounts,
 tracking, and a CAPTCHA.
 
-**Prerequisites:** This change is approved but can only be applied after three
-others are on `main`:
+**Prerequisites:** This change builds on three others, which are all merged:
 
 - [NZR-16](https://linear.app/christian-brandt/issue/NZR-16): Supabase clients,
   versioned migrations and the local test database.
 - [NZR-17](https://linear.app/christian-brandt/issue/NZR-17): input validation,
   calculation and the version of the constants.
 - [NZR-18](https://linear.app/christian-brandt/issue/NZR-18): the `industries`
-  table that a check refers to. Linear does not list it as a blocker of NZR-19
-  yet.
+  table that a check refers to, and the optional second tour.
 
 ## Capabilities
 
@@ -54,9 +53,10 @@ None. The specs for the start page and the industries keep their behavior.
 
 - New Supabase migration: table, access rules, and a daily cleanup job that uses
   the `pg_cron` extension.
-- New modules in `lib/backend/`, the single folder for Supabase access that
-  NZR-16 introduces, and new Server Actions for quick checks.
+- New modules in `lib/backend/`, the single folder for Supabase access, and new
+  Server Actions for quick checks.
 - Anonymous sign-ins are switched on in the local Supabase configuration and, as
   a manual step, in the hosted project's dashboard.
 - New dev dependency `pg` with its types, so database tests can run the cleanup.
-- New database tests that run with NZR-16's `pnpm test:db` and need Docker.
+- New database tests that run with `pnpm test:db` and need Docker. Database test
+  files no longer run in parallel.
