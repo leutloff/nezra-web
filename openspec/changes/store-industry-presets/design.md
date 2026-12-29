@@ -5,11 +5,11 @@
 See the [proposal](proposal.md) for the motivation and the settled values, and
 [industry-profile](specs/industry-profile/spec.md) for the requirements.
 
-This plan builds on the change `add-supabase-setup` (NZR-16), which is approved but not implemented: modules in `lib/backend/`
-export functions in the app's own terms, only that folder may use Supabase,
-schema changes are migrations in `supabase/migrations/`, `pnpm db:types`
-generates the types, and `pnpm test:db` runs `*.db.test.ts` against a local
-Supabase.
+This plan builds on the change `add-supabase-setup` (NZR-16), which is approved
+but not implemented: modules in `lib/backend/` export functions in the app's own
+terms, only that folder may use Supabase, schema changes are migrations in
+`supabase/migrations/`, `pnpm db:types` generates the types, and `pnpm test:db`
+runs `*.db.test.ts` against a local Supabase.
 
 The migration and the access rules were tried out in a scratch project with the
 Supabase CLI 3.8.0 and `@supabase/supabase-js` 2.121.0. Findings that shape the
