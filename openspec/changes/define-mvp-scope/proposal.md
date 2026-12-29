@@ -10,7 +10,7 @@ The Quick Check is about to be built in several slices. [NZR-14](https://linear.
 - Start with two languages: German for the target audience and English for presentations.
 - Point `AGENTS.md` and the `context` in `openspec/config.yaml` to the scope, so every later change starts from it.
 
-Out of scope: any application code, the SQLite rule in `AGENTS.md` (NZR-16), the preset values per industry (NZR-18), the definition of peak power and load management in the result (NZR-17), and changes in `nezra-proto`.
+Out of scope: any application code, the SQLite rule in `AGENTS.md` (changed by NZR-16), the SQLite code and its spec (removed by NZR-15), the preset values per industry (NZR-18), the definition of peak power and load management in the result (NZR-17), and changes in `nezra-proto`.
 
 ## Capabilities
 

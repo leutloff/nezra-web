@@ -27,4 +27,4 @@ See the [proposal](proposal.md) for the motivation. Three constraints shape the 
 
 - [The scope and later specs drift apart] → A change that departs from the scope updates `docs/mvp-scope.md` in the same slice. The document says so.
 - [The prototype files change after this review] → The scope takes precedence, so a later edit there does not change a rule stated here.
-- [The scope names Supabase while `AGENTS.md` still requires SQLite] → The scope states that SQLite stays until its issues are done. NZR-16 changes the rule.
+- [The scope names Supabase while `AGENTS.md` still requires SQLite] → The scope states that SQLite stays until its issues are done. NZR-16 sets up Supabase and changes the rule; NZR-15 removes SQLite afterwards.

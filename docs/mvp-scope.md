@@ -1,6 +1,6 @@
 # MVP Scope: Quick Check
 
-This page states what the Quick Check MVP contains, what waits, and which rules apply. `NZR` numbers name the [Linear](https://linear.app/christian-brandt/issue/NZR-13) issue that builds the item.
+This page states what the Quick Check MVP contains, what waits, and which rules apply. The scope belongs to [NZR-14](https://linear.app/christian-brandt/issue/NZR-14). The `NZR` number next to an item names the Linear issue that builds it.
 
 The scope describes the target. What the app does today is specified in [`openspec/specs/`](../openspec/specs/). Until their issues are done, industries stay in SQLite and any visitor can add one.
 
@@ -41,7 +41,8 @@ Every text a visitor sees exists in both languages, including error messages, NO
 - Calculate again on the server before saving, so a stored decision matches its inputs (NZR-19)
 - Create, read, update and delete a visitor's own checks through an explicit anonymous per-visitor identity, and no one else's; enforce this with Supabase authorization policies (NZR-19)
 - Let everyone read industries and only an admin change them (NZR-18)
-- Run on Supabase (NZR-16), which replaces SQLite (NZR-15)
+- Set up Supabase next to SQLite and change the storage rule in `AGENTS.md` (NZR-16)
+- Remove SQLite once the industries come from Supabase (NZR-15)
 
 ## Data model
 
