@@ -1,0 +1,6 @@
+{
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "ignores": [".agents/skills/**", ".claude/**"],
+  "noInlineConfig": true
+}
