@@ -13,7 +13,7 @@ The Quick Check is about to be built in several slices, but the prototype docume
   - The result updates live, without a Calculate button.
   - Visitors do not register, and only an admin adds or changes industries.
 - Settle what follows from these decisions where the prototype documents still disagree, such as how consumption enters the calculation.
-- Point `AGENTS.md` to the scope, so every later change starts from it.
+- Point `AGENTS.md` and the `context` in `openspec/config.yaml` to the scope, so every later change starts from it.
 
 Out of scope: any application code, the SQLite rule in `AGENTS.md` (NZR-16), the preset values per industry (NZR-18), the definition of peak power and load management in the result (NZR-17), and corrections in `nezra-proto`.
 
@@ -29,6 +29,6 @@ None. This change only documents decisions and changes no behavior, so `.openspe
 
 ## Impact
 
-- New file `docs/mvp-scope.md` and one new line in `AGENTS.md`.
+- New file `docs/mvp-scope.md`, and one new line each in `AGENTS.md` and `openspec/config.yaml`.
 - NZR-15 to NZR-20 and NZR-22 to NZR-24 build on this scope.
-- No code, dependency, script or configuration changes, and no new tests.
+- No code, dependency or script changes, and no new tests.

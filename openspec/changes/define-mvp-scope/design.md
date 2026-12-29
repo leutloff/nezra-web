@@ -20,6 +20,7 @@ See the [proposal](proposal.md) for the motivation. Three constraints shape the 
 2. **The scope is readable without access to `nezra-proto`.** It states every decided value itself. It links the business logic spec once, pinned to commit `51d9ac59c918324b560f7a885126f47a98066811`, and says that the link needs access. A link to `main` could change its meaning without a review here. Copying the prototype documents would publish private content and create a second version to maintain.
 3. **A fixed order decides conflicts.** When planning a slice: MVP scope, then business logic spec, then UI spec, then prototype screen. For what the app does today, `openspec/specs/` applies.
 4. **Each scope item names its Linear issue.** The issue holds progress, so the scope has no status column that would go stale.
+5. **OpenSpec hands out the pointer.** OpenSpec does not know files in `docs/`, but it returns `context` from `openspec/config.yaml` whenever a change is created or worked on. One line there names the scope, so planning does not depend on someone following the link in `AGENTS.md`. Moving the file into `openspec/` would put it next to the specs, but OpenSpec would not hand it out there either.
 
 ### Content of the scope document
 

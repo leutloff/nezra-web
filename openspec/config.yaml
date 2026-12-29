@@ -2,6 +2,7 @@ schema: spec-driven
 
 context: |
   Write all specs and other OpenSpec artifacts in English.
+  Before planning a Quick Check change, read docs/mvp-scope.md. It decides what belongs to the MVP and which source applies.
 skillsScope: project
 
 # Project context (optional)
