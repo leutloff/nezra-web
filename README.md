@@ -107,6 +107,9 @@ this deletes its data:
 pnpm supabase db reset
 ```
 
+A change in `supabase/config.jsonc` takes effect after you stop the stack and
+start it again.
+
 Stop the stack when you are done. Its data is kept for the next start:
 
 ```sh
@@ -127,6 +130,12 @@ pnpm supabase login
 pnpm supabase link
 pnpm supabase db push --remote
 ```
+
+Switch on anonymous sign-ins, which quick checks need to tell visitors apart
+without registration: open the project's
+[sign-in settings](https://supabase.com/dashboard/project/_/auth/providers) and
+turn on "Allow anonymous sign-ins". The setting in `supabase/config.jsonc` only
+applies to the local stack.
 
 Then put the project's URL and publishable key into `.env.local`. The dashboard
 shows both under "Connect", and the key also in the project settings under "API
