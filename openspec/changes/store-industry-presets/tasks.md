@@ -19,8 +19,8 @@ and 5 need a running local Supabase.
   (decisions 1 to 5, 7 and 8). Insert the four industries with the values from
   the [spec](specs/industry-profile/spec.md) (decision 6). Use these sources:
   - Care service: "Tour times and work days: product owner, 2026-12-29. Other
-    values: nezra-proto industry-presets.json 0.1.0, PLACEHOLDER - verify"
-  - All others: "nezra-proto industry-presets.json 0.1.0, PLACEHOLDER - verify"
+    values: nezra-proto industry-presets.json 0.1.0"
+  - All others: "nezra-proto industry-presets.json 0.1.0"
 
   Verify that `pnpm supabase db reset` applies it, and that `pnpm db:types` adds
   `industries` and the four vehicle classes to the committed types.

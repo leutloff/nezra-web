@@ -11,10 +11,9 @@ admin can change them, as the [MVP scope](../../../docs/mvp-scope.md) states.
 ## Prerequisites
 
 Implementation starts only when
-[NZR-16](https://linear.app/christian-brandt/issue/NZR-16) is implemented. Its
-proposal, `add-supabase-setup`, is still in review in
-[pull request 20](https://github.com/leutloff/nezra-web/pull/20). This change
-uses its backend folder, migrations and database tests.
+[NZR-16](https://linear.app/christian-brandt/issue/NZR-16) is implemented. So
+far only its proposal, `add-supabase-setup`, is merged. This change uses its
+backend folder, migrations and database tests.
 
 ## What Changes
 
@@ -48,16 +47,15 @@ preset file.
 - **Handwerk / Craft trades:** 07:00–17:00, 60 km, Monday to Friday, 6 vehicles,
   `large-van`
 
-Please confirm these assumptions in the review:
+The product owner also confirmed:
 
-- Kilometers, vehicles and vehicle classes also come from the preset file.
+- Kilometers, vehicles and vehicle classes come from the preset file.
 - The same five care service vehicles drive both tours, and the 80 km cover both
   tours together.
-- The preset file only counts work days. Six days mean Monday to Saturday, five
-  days Monday to Friday.
+- Both names are stored, and the start page shows the English ones.
 
-No value has a verified source yet. The preset file marks all of them
-"PLACEHOLDER - verify", and the `source` column says so.
+The preset file only counts work days. Six days mean Monday to Saturday, five
+days Monday to Friday.
 
 Out of scope: the input form that uses the presets (NZR-20), the calculation
 with two tours (NZR-17), vehicle class data such as consumption (NZR-17),

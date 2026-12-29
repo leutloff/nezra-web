@@ -40,8 +40,7 @@ end. The kilometers per day cover both tours of a vehicle together.
 After the schema migrations have been applied to an empty database, the backend
 SHALL contain exactly these industries, in this order: "Pflegedienst" / "Care
 service", "Bäckerei" / "Bakery", "Metzgerei" / "Butcher" and "Handwerk" / "Craft
-trades". Values without a verified source MUST be marked "PLACEHOLDER - verify"
-in the industry's source.
+trades".
 
 #### Scenario: Preset values after setup
 
@@ -56,7 +55,6 @@ in the industry's source.
     `refrigerated-van`
   - "Craft trades": 07:00 to 17:00, 60 km, Monday to Friday, 6 vehicles,
     `large-van`
-- **AND** the source of each industry contains "PLACEHOLDER - verify"
 
 ### Requirement: Reject invalid preset values
 

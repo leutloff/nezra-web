@@ -5,12 +5,11 @@
 See the [proposal](proposal.md) for the motivation and the settled values, and
 [industry-profile](specs/industry-profile/spec.md) for the requirements.
 
-This plan builds on `add-supabase-setup` (NZR-16) as proposed in
-[pull request 20](https://github.com/leutloff/nezra-web/pull/20): modules in
-`lib/backend/` export functions in the app's own terms, only that folder may use
-Supabase, schema changes are migrations in `supabase/migrations/`,
-`pnpm db:types` generates the types, and `pnpm test:db` runs `*.db.test.ts`
-against a local Supabase.
+This plan builds on the change `add-supabase-setup` (NZR-16), which is approved but not implemented: modules in `lib/backend/`
+export functions in the app's own terms, only that folder may use Supabase,
+schema changes are migrations in `supabase/migrations/`, `pnpm db:types`
+generates the types, and `pnpm test:db` runs `*.db.test.ts` against a local
+Supabase.
 
 The migration and the access rules were tried out in a scratch project with the
 Supabase CLI 3.8.0 and `@supabase/supabase-js` 2.121.0. Findings that shape the
@@ -104,12 +103,10 @@ prepared.
 
 ## Risks / Trade-offs
 
-- [NZR-16 is still in review and may change] → The first task compares its
+- [NZR-16 is implemented differently than planned] → The first task compares its
   result with the names used here and updates this plan before any code.
 - [NZR-17, NZR-19 and NZR-20 expect one tour] → This change updates
   `docs/mvp-scope.md`. The issues need a note before they are planned.
-- [The preset values are not verified, but look official in the app] → The
-  `source` column marks them. An admin can correct them without a deployment.
 - [The dashboard shows constraint errors in technical words] → Name the
   constraints after their rule and describe the columns in the README.
 - [Until NZR-15, the `local-storage` spec says that opening `/` creates
