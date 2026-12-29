@@ -13,6 +13,8 @@ Guide users towards a well designed charging solution for their small fleet.
 - Never merge `main` into a branch. Rebase the branch onto the latest `main`,
   resolve conflicts there, and push with `--force-with-lease`. The only merge
   commit is the one that completes the pull request.
+- When all tasks of a change are done, archive it in the same pull request. The
+  archive commit is always the last commit of the pull request.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.

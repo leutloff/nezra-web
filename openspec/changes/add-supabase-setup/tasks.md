@@ -69,7 +69,7 @@ Begin only after review and approval of the [proposal](proposal.md). Groups 1 to
   `supabase/migrations/`; access Supabase only through `lib/backend/`. Add
   `pnpm test:db` to the definition of done for slices that touch
   `lib/backend/` or `supabase/`. Verify that no other line changes.
-- [ ] 5.2 Add a Supabase section to `README.md`: container runtime as a
+- [x] 5.2 Add a Supabase section to `README.md`: container runtime as a
   prerequisite for backend work only; start the local stack, copy
   `.env.example`, run the app and open `/api/health`; run `pnpm test:db`;
   stop the stack; use a hosted project instead (region, where to find URL
@@ -104,6 +104,5 @@ Begin only after review and approval of the [proposal](proposal.md). Groups 1 to
 
 ## Workflow follow-up
 
-- Archive the change only after the implementation pull request is reviewed and
-  merged.
-- Then unblock NZR-18, NZR-19 and NZR-26.
+- Archive the change in the last commit of the implementation pull request.
+- After the merge, unblock NZR-18, NZR-19 and NZR-26.
