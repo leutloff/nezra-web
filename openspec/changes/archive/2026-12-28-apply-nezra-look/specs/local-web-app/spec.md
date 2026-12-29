@@ -4,7 +4,9 @@
 
 ### Requirement: Nezra typography
 
-The app SHALL render headings in Bricolage Grotesque and body text in Lato. The app MUST serve both fonts itself, so they display without access to external font hosts.
+The app SHALL render headings in Bricolage Grotesque and body text in Lato. The
+app MUST serve both fonts itself, so they display without access to external
+font hosts.
 
 #### Scenario: Fonts on the start page
 
@@ -22,7 +24,8 @@ The app SHALL render headings in Bricolage Grotesque and body text in Lato. The 
 
 ### Requirement: Nezra base color
 
-The app SHALL define the teal `#2E6B70` once as its named base color, and headings MUST use it as their text color.
+The app SHALL define the teal `#2E6B70` once as its named base color, and
+headings MUST use it as their text color.
 
 #### Scenario: Teal headings
 
@@ -39,7 +42,9 @@ The app SHALL define the teal `#2E6B70` once as its named base color, and headin
 
 ### Requirement: Nezra wordmark heading
 
-The start page's level-one heading SHALL show the Nezra wordmark image with the text alternative "Nezra", followed by a visible subheading "Plan charging for your small fleet".
+The start page's level-one heading SHALL show the Nezra wordmark image with the
+text alternative "Nezra", followed by a visible subheading "Plan charging for
+your small fleet".
 
 #### Scenario: Wordmark as the heading
 
@@ -51,27 +56,31 @@ The start page's level-one heading SHALL show the Nezra wordmark image with the 
 
 #### Scenario: Detect a missing wordmark
 
-- **GIVEN** the start page heading no longer contains the wordmark image or its text alternative
+- **GIVEN** the start page heading no longer contains the wordmark image or its
+  text alternative
 - **WHEN** a developer runs `pnpm test`
 - **THEN** a start page test fails and the command exits with a nonzero status
 
 ### Requirement: Site icons
 
-Every page SHALL link the Nezra favicon in ICO, SVG and 16 and 32 pixel PNG formats, and the Apple touch icon, from the existing files under `/icon/`.
+Every page SHALL link the Nezra favicon in ICO, SVG and 16 and 32 pixel PNG
+formats, and the Apple touch icon, from the existing files under `/icon/`.
 
 #### Scenario: Favicon in the browser tab
 
 - **GIVEN** the development server is running
 - **WHEN** a visitor opens `/`
 - **THEN** the browser tab shows the Nezra favicon
-- **AND** the document head links `/icon/favicon.ico`, `/icon/favicon.svg`, `/icon/favicon-16x16.png` and `/icon/favicon-32x32.png`
+- **AND** the document head links `/icon/favicon.ico`, `/icon/favicon.svg`,
+  `/icon/favicon-16x16.png` and `/icon/favicon-32x32.png`
 - **AND** each linked file responds with HTTP 200
 
 #### Scenario: Apple touch icon
 
 - **GIVEN** the development server is running
 - **WHEN** a visitor opens `/`
-- **THEN** the document head links `/icon/apple-touch-icon.png` as the Apple touch icon
+- **THEN** the document head links `/icon/apple-touch-icon.png` as the Apple
+  touch icon
 - **AND** the file responds with HTTP 200
 
 #### Scenario: Detect a missing icon link
