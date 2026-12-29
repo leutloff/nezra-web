@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -z \"$CLAUDE_ENV_FILE\" ] || printf 'export PATH=\"%s/node_modules/.bin:$PATH\"\\n' \"$CLAUDE_PROJECT_DIR\" >> \"$CLAUDE_ENV_FILE\""
+            "command": "[ -z \"$CLAUDE_ENV_FILE\" ] || printf \"export PATH='%s/node_modules/.bin':\\\"\\$PATH\\\"\\n\" \"$(printf '%s' \"$CLAUDE_PROJECT_DIR\" | sed \"s/'/'\\\\\\\\''/g\")\" >> \"$CLAUDE_ENV_FILE\""
           }
         ]
       }

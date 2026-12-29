@@ -10,8 +10,9 @@
   that `pnpm lint:md` passes.
 - [x] 1.3 Add the session start hook to `.claude/settings.json` and exclude the
   file from the ignore rules. Verify that Claude Code runs the hook at session
-  start, that `openspec --version` prints 2.4.2 with the resulting `PATH`, and
-  that `.claude/settings.local.json` is still ignored.
+  start, that `openspec --version` prints 2.4.2 with the resulting `PATH`, also
+  when the project path contains quotes, `$` or backticks, and that
+  `.claude/settings.local.json` is still ignored.
 
 ## 2. Completion gate
 
