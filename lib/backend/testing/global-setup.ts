@@ -6,7 +6,8 @@ import { isLoopbackUrl } from "./loopback";
 
 declare module "vitest" {
   export interface ProvidedContext {
-    localBackend: { url: string; publishableKey: string };
+    /** `secretKey` acts as an admin: it bypasses row level security. */
+    localBackend: { url: string; publishableKey: string; secretKey: string };
   }
 }
 
@@ -22,7 +23,11 @@ export default function setup(project: TestProject) {
       `No local Supabase is running. Start it with: pnpm supabase start\n${status.stderr}`,
     );
   }
-  const { API_URL: url, PUBLISHABLE_KEY: publishableKey } = JSON.parse(status.stdout);
+  const {
+    API_URL: url,
+    PUBLISHABLE_KEY: publishableKey,
+    SECRET_KEY: secretKey,
+  } = JSON.parse(status.stdout);
   if (!isLoopbackUrl(url)) {
     throw new Error(`Database tests only run against this machine, not against ${url}.`);
   }
@@ -32,7 +37,7 @@ export default function setup(project: TestProject) {
     throw new Error(`Applying the migrations failed.\n${migration.stderr}`);
   }
 
-  project.provide("localBackend", { url, publishableKey });
+  project.provide("localBackend", { url, publishableKey, secretKey });
 }
 
 function supabase(...args: string[]) {

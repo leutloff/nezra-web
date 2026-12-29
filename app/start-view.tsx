@@ -1,10 +1,9 @@
 import Image from "next/image";
 
-import type { Industry } from "../lib/industry";
-import { createIndustry } from "./actions";
-import { IndustryForm } from "./industry-form";
+import type { Industry } from "../lib/backend/industries";
 
-export function StartView({ industries }: { industries: Industry[] }) {
+/** `industries` is `null` when they could not be loaded. */
+export function StartView({ industries }: { industries: Industry[] | null }) {
   return (
     <main>
       <h1>
@@ -24,16 +23,17 @@ export function StartView({ industries }: { industries: Industry[] }) {
       </p>
       <section aria-labelledby="industries-heading">
         <h2 id="industries-heading">Industries</h2>
-        {industries.length === 0 ? (
-          <p>No industries saved yet.</p>
+        {industries === null ? (
+          <p>The industries could not be loaded. Please try again later.</p>
+        ) : industries.length === 0 ? (
+          <p>No industries available yet.</p>
         ) : (
           <ol>
             {industries.map((industry) => (
-              <li key={industry.id}>{`${industry.name} (ID ${industry.id})`}</li>
+              <li key={industry.id}>{industry.nameEn}</li>
             ))}
           </ol>
         )}
-        <IndustryForm action={createIndustry} />
       </section>
     </main>
   );

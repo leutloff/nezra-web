@@ -83,9 +83,11 @@ rm -f "${NEZRA_DB_PATH:-data/nezra.sqlite}" \
 
 ## Supabase
 
-New shared data goes to [Supabase](https://supabase.com/docs). You only need
-this section to work on the backend, which means `lib/backend/` or `supabase/`.
-The start page and the quality checks above work without it.
+Shared data such as the industries is stored in
+[Supabase](https://supabase.com/docs). The start page needs it to show the
+industries. Without it, the page still opens and says that the industries could
+not be loaded; the terminal that runs `pnpm dev` states the cause. The quality
+checks above work without it.
 
 ### Local stack
 
@@ -105,9 +107,12 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open <http://localhost:3000/api/health>. It shows `{"status":"ok"}` when the app
-reaches the database. Otherwise it shows `{"status":"error"}`, and the terminal
-that runs `pnpm dev` states the cause.
+Open <http://localhost:3000>. It lists the four industries that the migrations
+add.
+
+To check only the connection, open <http://localhost:3000/api/health>. It shows
+`{"status":"ok"}` when the app reaches the database. Otherwise it shows
+`{"status":"error"}`, and the terminal that runs `pnpm dev` states the cause.
 
 Run the database tests. They always use the local stack, whatever `.env.local`
 says:
@@ -153,6 +158,30 @@ Keys".
   Next.js puts these variables into the browser code.
 - Never run `pnpm supabase db reset --remote`: it deletes the hosted data.
 - Change the schema only with migrations, not in the dashboard.
+
+### Maintain industries
+
+Visitors can only read the industries. An admin, which is anyone with access to
+the Supabase project, changes them in the dashboard: open the "Table Editor" and
+select the table `industries`. For the local stack, open
+<http://127.0.0.1:54323> instead. The start page shows a change after a reload.
+
+Leave `id` empty; the database assigns it. The database rejects a row that
+breaks one of these rules, and the error names the rule:
+
+- `name_de`, `name_en`: 1 to 100 characters without surrounding spaces. No other
+  industry has the same name; upper and lower case do not matter.
+- `tour_start`, `tour_end`: times in 5-minute steps, such as `06:00` and
+  `14:30`. They differ. A tour may cross midnight.
+- `second_tour_start`, `second_tour_end`: an optional second tour. Fill in both
+  or leave both empty (`NULL`). There is a break before and after the first
+  tour.
+- `km_per_day`: 1 to 1000 whole kilometers per vehicle, both tours together.
+- `work_days`: the days of the week in square brackets, from 1 for Monday to 7
+  for Sunday. `[1,2,3,4,5]` means Monday to Friday.
+- `vehicle_count`: 1 to 50.
+- `vehicle_class`: one of the listed classes. A new class needs a migration.
+- `source`: where the values come from. Name a source for every value.
 
 ## Project docs
 
