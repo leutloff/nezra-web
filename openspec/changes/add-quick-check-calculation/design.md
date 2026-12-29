@@ -53,19 +53,18 @@ constants that can be edited without a new version of the app.
 4. **The result** has `decision` (`GO` or `NO_GO`), `reasons`,
    `chargingWindowHours`, `energyPerVehicleKwh`, `gridEnergyPerVehicleKwh`,
    `chargingHoursPerVehicle`, `availableChargingPowerKw`,
-   `requiredFleetPowerKw`, `totalPowerKw`, `weeklyEnergyKwh`,
-   `peakPowerWithoutLoadManagementKw`, `loadManagementRequired` and
+   `requiredFleetPowerKw`, `totalPowerKw`, `weeklyEnergyKwh` and
    `constantsVersion`. The proto field `assumptions` is left out, because NZR-23
-   can read value, unit and source directly from the constants.
+   can read value, unit and source directly from the constants. The two load
+   management fields are left out, because load management is always used.
 5. **Compare with a tolerance of 1e-9.** Without it, the strict limit fails: in
    a trial with all whole vehicle and kilometer numbers, 5-minute windows and
    consumption in steps of 0.1, 29,181 of 137,642 inputs with exactly 44 kW came
    out as 43.99999999999999 kW and would have been a GO. The total power is
    therefore too high from `gridLimitKw - 1e-9`, and the charging time too long
-   only above `chargingWindowHours + 1e-9`. The same rule decides whether load
-   management is required. Rounding before the comparison was rejected, because
-   it would move the limit, for example to 43.995 kW. Values in the result stay
-   unrounded; formatting belongs to the screen.
+   only above `chargingWindowHours + 1e-9`. Rounding before the comparison was
+   rejected, because it would move the limit, for example to 43.995 kW. Values in
+   the result stay unrounded; formatting belongs to the screen.
 6. **Validation by hand instead of zod.** The proto spec names zod. Five number
    and ID checks and the tour rules need fewer than 100 lines, the codes and
    fields are our own anyway, and the browser loads no library for them.
@@ -99,8 +98,8 @@ constants that can be edited without a new version of the app.
     compares version and values with a fixed copy, so changing a value fails
     until somebody touches the test, where a comment asks for a new version.
 11. **Sources of the consumption values.** Each source text starts with
-    "Assumption" and names the range found and its references. Candidates from
-    the search on 2026-12-29, in kWh/100 km:
+    "Assumption" and names the range found and its references. The product owner
+    accepted these sources for now on 2026-12-29. Values in kWh/100 km:
 
     - `small-car`, 16: 15.9 to 19.9 in the
       [ADAC comparison](https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/elektroauto/guenstigste-elektro-kleinwagen-vergleich/)
@@ -117,10 +116,6 @@ constants that can be edited without a new version of the app.
     - Charging efficiency, 90 %: losses of about 5 to 10 % at a wallbox in the
       [ADAC study](https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/ladeverluste-elektroauto-studie/)
 
-    These figures come from search results. The pages themselves could not be
-    opened from the planning environment. Task 1.1 checks them before they
-    become a source in the app.
-
 ## Risks / Trade-offs
 
 - [The values for the small car and the large van are at the lower end of the
@@ -132,8 +127,6 @@ constants that can be edited without a new version of the app.
 - [Both breaks count, but vehicles may not be at the depot at noon] → The rule
   goes into the MVP scope, and NZR-23 shows it with the assumptions. An owner
   without charging at noon can enter one long tour.
-- [The model does not check whether the battery lasts for a tour, so 1000 km per
-  day can be a GO] → Known limit of the MVP, unchanged from the proto spec.
 - [A total power of 43.996 kW is a GO but reads "44.0 kW" when rounded] → NZR-22
   has to choose a display that does not contradict the decision.
 - [NZR-18 and this change define limits, tour rules and class IDs twice] →

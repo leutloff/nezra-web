@@ -58,10 +58,11 @@ energy from the grid divided by the maximum charging power per vehicle.
 
 ### Requirement: Total power
 
-The fleet power SHALL be the energy of all vehicles from the grid divided by
-the charging window, because load management spreads the charging over the whole
-window. The total power SHALL be the base load of the building plus the fleet
-power. The result MUST contain unrounded values.
+Load management SHALL always be assumed: it spreads the charging of the fleet
+over the whole charging window. The fleet power SHALL therefore be the energy of
+all vehicles from the grid divided by the charging window. The total power SHALL
+be the base load of the building plus the fleet power. The result MUST contain
+unrounded values.
 
 #### Scenario: Power of a typical bakery
 
@@ -76,6 +77,13 @@ power. The result MUST contain unrounded values.
   from 16:00 to 20:00, 80 km per day and 16 kWh/100 km
 - **THEN** the total power is 8.44 kW and the decision is GO
 
+#### Scenario: Chargers together exceed the grid limit
+
+- **WHEN** a check is calculated for 6 vehicles with 11 kW each, a tour from
+  07:00 to 17:00, 60 km per day and 26 kWh/100 km
+- **THEN** the total power is 11.43 kW and the decision is GO, because load
+  management keeps the chargers from running at full power together
+
 ### Requirement: Weekly energy
 
 The weekly energy SHALL be the daily energy of all vehicles from the grid times
@@ -88,26 +96,6 @@ or the decision.
   days
 - **THEN** the weekly energy is 528 kWh and 440 kWh
 - **AND** all other values and the decision are the same
-
-### Requirement: Power without load management
-
-The result SHALL contain the peak power without load management: the base load
-plus the maximum charging power of all vehicles at once. Load management SHALL
-count as required when this peak power is not below the grid limit. Neither
-value affects the decision.
-
-#### Scenario: Small fleet
-
-- **WHEN** a check is calculated for 3 vehicles
-- **THEN** the peak power without load management is 37 kW
-- **AND** load management is not required
-
-#### Scenario: Fleet that needs load management
-
-- **WHEN** a check is calculated for 4 vehicles, a tour from 08:00 to 22:00,
-  299 km per day and 30 kWh/100 km
-- **THEN** the peak power without load management is 48 kW
-- **AND** load management is required and the decision is GO
 
 ### Requirement: GO or NO-GO decision
 

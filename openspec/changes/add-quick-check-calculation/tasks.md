@@ -5,12 +5,7 @@ form one slice with one completion gate. No task needs a database.
 
 ## 1. Constants and vehicle classes
 
-- [ ] 1.1 Open every page linked in design decision 11 and compare it with the
-  figure given there. Correct the design where a figure differs, and remove a
-  reference that cannot be confirmed. Stop and ask the product owner if a value
-  lies outside the confirmed range. Verify that each remaining reference has the
-  confirmed figure, and list the pages with their figures in the pull request.
-- [ ] 1.2 Add `lib/quick-check/constants.ts` with types, version `1.0.0`, the
+- [ ] 1.1 Add `lib/quick-check/constants.ts` with types, version `1.0.0`, the
   four constants and the four vehicle classes (decisions 9 to 11). Verify in
   `constants.test.ts` that:
   - both scenarios that read constants and vehicle classes pass, with every
@@ -34,8 +29,8 @@ form one slice with one completion gate. No task needs a database.
 - [ ] 3.1 Add `lib/quick-check/run-quick-check.ts` with `runQuickCheck`
   (decisions 2 to 4) and the tolerance from decision 5. Verify in
   `run-quick-check.test.ts`, with decimals compared by `toBeCloseTo(value, 2)`:
-  - TC1 to TC5, each with every value that the business logic spec lists,
-    including the two load management values, and the valid windows of TC6
+  - TC1 to TC5, each with every value that the business logic spec lists except
+    the two dropped load management values, and the valid windows of TC6
   - all other scenarios of the spec that calculate, among them two tours, an
     edited consumption, several failed rules and the version in the result
   - invalid input returns only errors, without a result
@@ -47,10 +42,10 @@ form one slice with one completion gate. No task needs a database.
 ## 4. Documentation
 
 - [ ] 4.1 Add these rules to `docs/mvp-scope.md`: the charging window is all
-  time outside the tours, and with two tours both breaks count; the peak power
-  without load management is the base load plus 11 kW per vehicle, and load
-  management is required when this is not below 44 kW. Verify that nothing else
-  in the scope changes and that `pnpm lint:md` passes.
+  time outside the tours, and with two tours both breaks count; load management
+  is always used and spreads the charging over the whole window; battery capacity
+  plays no role in the decision. Verify that nothing else in the scope changes
+  and that `pnpm lint:md` passes.
 
 ## 5. Completion gate
 

@@ -22,7 +22,8 @@ core, which the storage
 - Keep the constants and the four vehicle classes in one versioned file, each
   value with its source and each class with a German and an English name.
 - Add to the [MVP scope](../../../docs/mvp-scope.md) what counts as charging
-  window and what the two load management values mean.
+  window, that load management is always used, and that battery capacity plays
+  no role.
 
 ### Settled questions
 
@@ -33,22 +34,21 @@ The product owner decided on 2026-12-29:
   both breaks.
 - **Consumption values:** The values of `nezra-proto` stay: 16, 22, 26 and
   30 kWh/100 km. They are assumptions, supported by published tests as far as
-  they exist. For the refrigerated van no measurement was found.
-
-The spec of `nezra-proto` lists two result values without defining them. Its
-test cases TC1 and TC2 lead to these definitions:
-
-- **`peakPowerWithoutLoadManagementKw`:** Base load plus the full charging power
-  of all vehicles at once
-- **`loadManagementRequired`:** True when this peak power does not stay below
-  the grid limit
+  they exist. The product owner accepted the sources for now. For the
+  refrigerated van no measurement was found.
+- **Load management:** It is always used, without exception. The proto spec lists
+  `peakPowerWithoutLoadManagementKw` and `loadManagementRequired` without
+  defining them. Both are dropped, because they describe a case that does not
+  exist.
+- **Battery capacity:** It plays no role in the decision for now.
 
 ### Differences from the issue
 
 NZR-17 asks for TC1 to TC8 of the
 [business logic spec](https://github.com/leutloff/nezra-proto/blob/main/docs/business-logic-spec.md).
-TC1 to TC6 are covered in full. TC7 and TC8 also test industries, which the MVP
-scope has since moved to the database. These parts are not covered here:
+TC1 to TC6 are covered, except for the two dropped load management values in TC1
+and TC2. TC7 and TC8 also test industries, which the MVP scope has since moved
+to the database. These parts are not covered here:
 
 - An unknown industry is rejected when a check is saved (NZR-19).
 - Reading and checking industry presets belongs to NZR-18.
