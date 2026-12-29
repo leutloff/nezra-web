@@ -39,7 +39,7 @@ Every text a visitor sees exists in both languages, including error messages, NO
 - Calculate and decide in pure functions, separate from screen, language and storage (NZR-17)
 - Validate all inputs; invalid input gives an error, never a result (NZR-17)
 - Calculate again on the server before saving, so a stored decision matches its inputs (NZR-19)
-- Create, read, update and delete a visitor's own checks, and no one else's (NZR-19)
+- Create, read, update and delete a visitor's own checks through an explicit anonymous per-visitor identity, and no one else's; enforce this with Supabase authorization policies (NZR-19)
 - Let everyone read industries and only an admin change them (NZR-18)
 - Run on Supabase (NZR-16), which replaces SQLite (NZR-15)
 
