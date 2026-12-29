@@ -7,6 +7,8 @@ export default defineConfig({
     include: ["**/*.db.test.ts"],
     // .claude/worktrees holds checkouts of other branches.
     exclude: [...configDefaults.exclude, ".claude/**"],
+    // The files share one database, and some change or delete industries.
+    fileParallelism: false,
     globalSetup: "lib/backend/testing/global-setup.ts",
   },
 });

@@ -19,6 +19,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"quick_checks": {
+                  Row: {
+                    "constants_version": string,"consumption_kwh_per_100_km": number,"created_at": string,"decision": string,"id": string,"industry_id": number | null,"km_per_day": number,"owner_id": string,"reasons": (string)[],"second_tour_end": string | null,"second_tour_start": string | null,"total_power_kw": number,"tour_end": string,"tour_start": string,"updated_at": string,"vehicle_class": Database["public"]['Enums']["vehicle_class"],"vehicle_count": number,"work_days": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "constants_version": string,"consumption_kwh_per_100_km": number,"created_at"?: string,"decision": string,"id"?: string,"industry_id"?: number | null,"km_per_day": number,"owner_id"?: string,"reasons": (string)[],"second_tour_end"?: string | null,"second_tour_start"?: string | null,"total_power_kw": number,"tour_end": string,"tour_start": string,"updated_at"?: string,"vehicle_class": Database["public"]['Enums']["vehicle_class"],"vehicle_count": number,"work_days": (number)[]
+                  }
+                  Update: {
+                    "constants_version"?: string,"consumption_kwh_per_100_km"?: number,"created_at"?: string,"decision"?: string,"id"?: string,"industry_id"?: number | null,"km_per_day"?: number,"owner_id"?: string,"reasons"?: (string)[],"second_tour_end"?: string | null,"second_tour_start"?: string | null,"total_power_kw"?: number,"tour_end"?: string,"tour_start"?: string,"updated_at"?: string,"vehicle_class"?: Database["public"]['Enums']["vehicle_class"],"vehicle_count"?: number,"work_days"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quick_checks_industry_id_fkey"
+      columns: ["industry_id"]
+isOneToOne: false
+      referencedRelation: "industries"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {

@@ -90,6 +90,10 @@ between browser tabs, and realtime updates.
    - `constants_version`: `text`
    - `created_at`, `updated_at`: `timestamptz`; `now()`
 
+   Supabase sets `extra_float_digits` to 0, so the API returns `double precision`
+   values with 15 significant digits. That is more than enough for the inputs
+   and for the total power.
+
    Indexes on `(owner_id, updated_at desc)` for the latest check, and on
    `updated_at` for the cleanup. A single JSON column would need fewer
    migrations but no constraint could check it.
@@ -148,9 +152,10 @@ between browser tabs, and realtime updates.
     return in the next budget year. Counting from the last change keeps checks
     that are still in use. `private.delete_expired_quick_checks()` deletes
     expired checks first, then anonymous identities without checks that are
-    older than 30 days. `pg_cron` runs it at 03:17 UTC. The function lives in a
-    schema that the API does not expose. A scheduled job in the web app would
-    need a secret key and a scheduler.
+    older than 30 days. It locks these identities before it deletes them, so a
+    check saved at the same moment is not lost. `pg_cron` runs it at 03:17 UTC.
+    The function lives in a schema that the API does not expose. A scheduled job
+    in the web app would need a secret key and a scheduler.
 11. **Database tests run against the local Supabase.** They are named
     `*.db.test.ts` and run with `pnpm test:db`; tests that need no database stay
     in `pnpm test`. Access rules cannot be proven with mocks. Tests sign in two

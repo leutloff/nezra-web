@@ -17,11 +17,11 @@ completion gate.
 
 ## 2. Table and access rules
 
-- [ ] 2.1 Switch on anonymous sign-ins and raise their limit in
+- [x] 2.1 Switch on anonymous sign-ins and raise their limit in
       `supabase/config.jsonc`. Add the manual step for the hosted project to the
       Supabase section of the README. Verify that a database test signs in two
       anonymous visitors with different IDs and no email address.
-- [ ] 2.2 Add the migration for `quick_checks` with the columns, constraints,
+- [x] 2.2 Add the migration for `quick_checks` with the columns, constraints,
       indexes, privileges, policies and `updated_at` trigger from design
       decisions 2, 3 and 5, and regenerate the types with `pnpm db:types`.
       Verify that it applies to an empty local database, and that tests with two
@@ -34,7 +34,7 @@ completion gate.
   - rejects 09:00 to 12:00, 10:00 to 12:00, 16:00 to 06:00 and 16:00 to 07:00
     next to a first tour from 06:00 to 10:00
   - accepts no second tour, 16:00 to 20:00, and 22:00 to 02:00
-- [ ] 2.3 Temporarily replace the owner condition in all four policies with
+- [x] 2.3 Temporarily replace the owner condition in all four policies with
       `true` and confirm that the tests for reading, changing and deleting
       another visitor's check each fail, then restore it. Replace them together:
       Postgres also applies the read policy to updates and deletes, so loosening
@@ -45,7 +45,7 @@ completion gate.
 
 ## 3. Storage and calculation
 
-- [ ] 3.1 Add `lib/backend/supabase/quick-checks.ts` with create, read latest,
+- [x] 3.1 Add `lib/backend/supabase/quick-checks.ts` with create, read latest,
       update and delete, each taking a Supabase client, and the translation of
       the tours from design decision 8. Set `fileParallelism: false` in
       `vitest.db.config.mts`. Tests that delete an industry add their own and
@@ -54,7 +54,7 @@ completion gate.
       selected weekdays and decimals, and that the scenarios for reading,
       updating, deleting and deleting an industry pass. This includes adding
       and removing the second tour.
-- [ ] 3.2 Add `lib/backend/quick-checks.ts`, `lib/backend/visitor.ts` with
+- [x] 3.2 Add `lib/backend/quick-checks.ts`, `lib/backend/visitor.ts` with
       `ensureVisitor()`, and the four Server Actions in
       `app/quick-check-actions.ts` with the error codes from design decision 9.
       Verify with tests:
@@ -75,7 +75,7 @@ completion gate.
 
 ## 4. Retention
 
-- [ ] 4.1 Add the migration with `private.delete_expired_quick_checks` and its
+- [x] 4.1 Add the migration with `private.delete_expired_quick_checks` and its
       daily `pg_cron` job, and `pg` with `@types/pg` as dev dependencies. Add
       the database address to `localBackend` in
       `lib/backend/testing/global-setup.ts`. Verify with database tests that
@@ -85,7 +85,7 @@ completion gate.
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh checkout, follow the README to start the local Supabase
+- [x] 5.1 In a fresh checkout, follow the README to start the local Supabase
       from an empty database. Run `pnpm install --frozen-lockfile`, `pnpm lint`,
       `pnpm typecheck`, `pnpm test` and `pnpm test:db`; each must exit zero. Run
       `pnpm test:db` a second time against the same database to show that the
