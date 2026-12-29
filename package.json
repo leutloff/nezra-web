@@ -15,7 +15,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "pnpm lint:code && pnpm lint:md",
+    "lint:code": "eslint . --max-warnings 0",
+    "lint:md": "markdownlint-cli2",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -37,6 +39,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
+    "markdownlint-cli2": "^0.25.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
