@@ -32,9 +32,10 @@ npm-debug.log*
 # cursor
 .cursor
 
-# claude (project skills are shared)
+# claude (project skills and settings are shared)
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 
 # typescript
 *.tsbuildinfo
