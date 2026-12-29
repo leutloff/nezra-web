@@ -3,7 +3,7 @@
 ## Why
 
 The Quick Check needs shared industries and per-visitor checks with access
-rules, as the [MVP scope](../../../docs/mvp-scope.md) states. A local SQLite
+rules, as the [MVP scope](../../../../docs/mvp-scope.md) states. A local SQLite
 file cannot provide them.
 [NZR-16](https://linear.app/christian-brandt/issue/NZR-16) adds Supabase next to
 SQLite as the managed backend, so that the following issues (NZR-18, NZR-19,
@@ -42,9 +42,9 @@ policies, CI and deployment.
 
 ### Modified Capabilities
 
-None. [local-storage](../../specs/local-storage/spec.md) and
-[industry-profile](../../specs/industry-profile/spec.md) keep using SQLite, and
-[local-web-app](../../specs/local-web-app/spec.md) keeps its start page without
+None. [local-storage](../../../specs/local-storage/spec.md) and
+[industry-profile](../../../specs/industry-profile/spec.md) keep using SQLite, and
+[local-web-app](../../../specs/local-web-app/spec.md) keeps its start page without
 database setup and its three quality checks without a server.
 
 ## Impact

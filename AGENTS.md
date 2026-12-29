@@ -10,6 +10,11 @@ Guide users towards a well designed charging solution for their small fleet.
   one slice. Code only from a change.
 - Run the OpenSpec CLI as `pnpm exec openspec`, also where a skill says
   `openspec`.
+- Never merge `main` into a branch. Rebase the branch onto the latest `main`,
+  resolve conflicts there, and push with `--force-with-lease`. The only merge
+  commit is the one that completes the pull request.
+- When all tasks of a change are done, archive it in the same pull request. The
+  archive commit is always the last commit of the pull request.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.
@@ -17,10 +22,13 @@ Guide users towards a well designed charging solution for their small fleet.
 ## Stack
 
 - TypeScript throughout, `strict`.
-- We start with a local web app. Persist with SQLite on disk so a refresh keeps
-  the data.
+- We start with a local web app. A refresh keeps the data: new shared data goes
+  to Supabase, existing local data remains in SQLite until NZR-15.
+- Schema changes are migrations in `supabase/migrations/`. Access Supabase only
+  through `lib/backend/`.
 - A slice is done when lint, typecheck, and tests all pass. Drive them from
-  `package.json` scripts; add those scripts if they are missing.
+  `package.json` scripts; add those scripts if they are missing. If it touches
+  `lib/backend/` or `supabase/`, `pnpm test:db` must pass too.
 - Tests cover the spec scenarios you just shipped.
 
 ## Product

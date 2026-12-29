@@ -81,6 +81,79 @@ rm -f "${NEZRA_DB_PATH:-data/nezra.sqlite}" \
   "${NEZRA_DB_PATH:-data/nezra.sqlite}-shm"
 ```
 
+## Supabase
+
+New shared data goes to [Supabase](https://supabase.com/docs). You only need
+this section to work on the backend, which means `lib/backend/` or `supabase/`.
+The start page and the quality checks above work without it.
+
+### Local stack
+
+Install a Docker-compatible container runtime, for example
+[Docker](https://docs.docker.com/get-started/get-docker/), and start it. Then
+start Supabase on your machine; the first start downloads the images:
+
+```sh
+pnpm supabase start
+```
+
+This also applies the migrations in `supabase/migrations/` to a new database.
+`.env.example` holds the settings for the local stack. Copy it and run the app:
+
+```sh
+cp .env.example .env.local
+pnpm dev
+```
+
+Open <http://localhost:3000/api/health>. It shows `{"status":"ok"}` when the app
+reaches the database. Otherwise it shows `{"status":"error"}`, and the terminal
+that runs `pnpm dev` states the cause.
+
+Run the database tests. They always use the local stack, whatever `.env.local`
+says:
+
+```sh
+pnpm test:db
+```
+
+After changing the schema with a new migration, update the generated types with
+`pnpm db:types`. If the local database does not match your branch, rebuild it;
+this deletes its data:
+
+```sh
+pnpm supabase db reset
+```
+
+Stop the stack when you are done. Its data is kept for the next start:
+
+```sh
+pnpm supabase stop
+```
+
+### Hosted project
+
+To use a hosted project instead, create it in the
+[Supabase dashboard](https://supabase.com/dashboard). Choose the specific region
+`eu-central-1` (Frankfurt), not the general "Europe" option, which may place
+data outside the EU. The region cannot be changed later.
+
+Sign in, select the project and apply the migrations to it:
+
+```sh
+pnpm supabase login
+pnpm supabase link
+pnpm supabase db push --remote
+```
+
+Then put the project's URL and publishable key into `.env.local`. The dashboard
+shows both under "Connect", and the key also in the project settings under "API
+Keys".
+
+- Never put a secret key (`sb_secret_...`) into a `NEXT_PUBLIC_` variable:
+  Next.js puts these variables into the browser code.
+- Never run `pnpm supabase db reset --remote`: it deletes the hosted data.
+- Change the schema only with migrations, not in the dashboard.
+
 ## Project docs
 
 - [AGENTS.md](AGENTS.md): how we work, the stack and the product
