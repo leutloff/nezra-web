@@ -7,10 +7,10 @@ See the [proposal](proposal.md) for motivation and prerequisites, and the
 approach:
 
 - `main` has no Supabase client, no calculation and no `industries` table yet.
-  For NZR-16 this design follows the plan in
-  [pull request 20](https://github.com/leutloff/nezra-web/pull/20), which is
-  still in review. Names from NZR-17 and NZR-18 are assumptions. Task 1.1 checks
-  all of them before any code is written.
+  For NZR-16 this design follows its
+  [approved plan](../add-supabase-setup/design.md), which is not implemented
+  yet. Names from NZR-17 and NZR-18 are assumptions. Task 1.1 checks all of them
+  before any code is written.
 - The [MVP scope](../../../docs/mvp-scope.md) sets the input limits, makes
   consumption an editable input, and shows every text in German and English.
 - Supabase gives anonymous users the database role `authenticated` and marks
