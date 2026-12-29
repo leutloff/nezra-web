@@ -10,6 +10,9 @@ Guide users towards a well designed charging solution for their small fleet.
   one slice. Code only from a change.
 - Run the OpenSpec CLI as `pnpm exec openspec`, also where a skill says
   `openspec`.
+- Never merge `main` into a branch. Rebase the branch onto the latest `main`,
+  resolve conflicts there, and push with `--force-with-lease`. The only merge
+  commit is the one that completes the pull request.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.
