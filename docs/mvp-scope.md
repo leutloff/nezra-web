@@ -6,8 +6,7 @@ apply. The scope belongs to
 next to an item names the Linear issue that builds it.
 
 The scope describes the target. What the app does today is specified in
-[`openspec/specs/`](../openspec/specs/). Until their issues are done, industries
-stay in SQLite and any visitor can add one.
+[`openspec/specs/`](../openspec/specs/).
 
 A change that departs from this scope updates this page in the same slice.
 
@@ -24,7 +23,8 @@ and English.
   default. Switching keeps all inputs and the result.
 - **Industry** (NZR-20): Choice of the stored industries. Choosing one fills all
   inputs. A warning appears before edited values are overwritten.
-- **Tour** (NZR-20): Start, end, kilometers per day, weekdays
+- **Tour** (NZR-20): Start and end for one or two tours per day, kilometers per
+  day, weekdays
 - **Vehicles** (NZR-20): Number, vehicle class, consumption with a reset to the
   class value
 - **Result** (NZR-22): GO or NO-GO with every reason, power against the 44 kW
@@ -65,8 +65,8 @@ texts come from one translation file per language.
 ## Data model
 
 - **`industries`**, kept in the database (NZR-18): Unique name in German and in
-  English, typical tour, kilometers per day, work days, number of vehicles,
-  vehicle class, source
+  English, one or two typical tours per day, kilometers per day, work days,
+  number of vehicles, vehicle class, source
 - **`quick_checks`**, kept in the database (NZR-19): Owner, industry, all
   inputs, decision, reasons as codes, total power, version of the constants,
   timestamps

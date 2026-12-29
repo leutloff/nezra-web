@@ -2,32 +2,11 @@
 
 ## Purpose
 
-Lets a fleet owner record industries such as care service, bakery or craftsmen,
-each identified by a unique ID. Later changes attach each industry's typical
-fleet usage, such as shift plans, to these records.
+Provides industries such as care service, bakery or craft trades with typical
+values that fill the Quick Check. Everyone can read them; only an admin changes
+them.
 
 ## Requirements
-
-### Requirement: Add an industry
-
-The start page SHALL offer a form with a text field labelled "Industry name" and
-an "Add industry" button. Adding stores a new industry with the entered name,
-after trimming surrounding whitespace, and keeps all existing industries. After
-a successful add, the field is empty again.
-
-#### Scenario: Add the first industry
-
-- **GIVEN** no industry is stored
-- **WHEN** the visitor enters " Care service " in "Industry name" and selects
-  "Add industry"
-- **THEN** one industry named "Care service" is stored
-- **AND** the "Industry name" field is empty
-
-#### Scenario: Add another industry
-
-- **GIVEN** an industry named "Care service" is stored
-- **WHEN** the visitor adds "Bakery"
-- **THEN** two industries are stored, "Care service" and "Bakery"
 
 ### Requirement: Unique industry ID
 
@@ -36,105 +15,215 @@ industries MAY share an ID, and an industry's ID MUST NOT change.
 
 #### Scenario: Different IDs
 
-- **GIVEN** an industry named "Care service" is stored
-- **WHEN** the visitor adds "Craftsmen"
-- **THEN** "Care service" and "Craftsmen" have different IDs
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client reads them
+- **THEN** all four have different IDs
 
 #### Scenario: IDs survive a restart
 
-- **GIVEN** industries "Care service" and "Bakery" are stored
-- **WHEN** the app is restarted with the same database file
-- **THEN** both industries are listed with the same IDs as before the restart
+- **GIVEN** the initial industries are stored
+- **WHEN** the app is restarted
+- **THEN** a visitor's client reads the industries with the same IDs as before
+  the restart
 
-### Requirement: Reject an invalid industry name
+#### Scenario: ID survives a new name
 
-The app MUST reject an industry name that is empty after trimming or longer than
-100 characters, add no industry, and tell the visitor why.
+- **GIVEN** the industry "Bakery" is stored
+- **WHEN** an admin changes its English name to "Bakeries"
+- **THEN** the industry has the same ID as before
 
-#### Scenario: Empty name
+#### Scenario: Admin tries to change an ID
 
-- **GIVEN** an industry named "Bakery" is stored
-- **WHEN** the visitor adds a name consisting only of spaces
-- **THEN** the page shows the message "Enter an industry name."
-- **AND** "Bakery" is still the only stored industry
-
-#### Scenario: Name too long
-
-- **GIVEN** no industry is stored
-- **WHEN** the visitor adds a name of 101 characters
-- **THEN** the page shows the message "Use at most 100 characters."
-- **AND** no industry is stored
-
-### Requirement: Reject a duplicate industry
-
-The app MUST reject an industry whose name matches a stored industry's name
-after trimming, Unicode NFC normalization and Unicode full case folding. Case
-variants in any script therefore count as duplicates, such as "ß", "ẞ" and "SS",
-or "Σ", "σ" and "ς". It MUST add no industry, keep the stored one unchanged, and
-show the message "This industry already exists."
-
-#### Scenario: Same name
-
-- **GIVEN** an industry named "Craftsmen" is stored
-- **WHEN** the visitor adds "Craftsmen"
-- **THEN** the page shows the message "This industry already exists."
-- **AND** "Craftsmen" is still the only stored industry
-
-#### Scenario: Different casing and surrounding spaces
-
-- **GIVEN** an industry named "Bakery" is stored
-- **WHEN** the visitor adds " BAKERY "
-- **THEN** the page shows the message "This industry already exists."
-- **AND** the stored industry is still named "Bakery"
-
-#### Scenario: Casing of letters outside A–Z
-
-- **GIVEN** an industry named "Bäckerei" is stored
-- **WHEN** the visitor adds "BÄCKEREI"
-- **THEN** the page shows the message "This industry already exists."
-
-#### Scenario: Case variants that change length
-
-- **GIVEN** an industry named "Straßenbau" is stored
-- **WHEN** the visitor adds "STRASSENBAU"
-- **THEN** the page shows the message "This industry already exists."
-
-#### Scenario: Capital sharp s
-
-- **GIVEN** an industry named "Straßenbau" is stored
-- **WHEN** the visitor adds "STRAẞENBAU", written with the capital "ẞ"
-- **THEN** the page shows the message "This industry already exists."
-
-#### Scenario: Greek final sigma
-
-- **GIVEN** an industry named "ΤΕΧΝΙΤΕΣ" is stored
-- **WHEN** the visitor adds "τεχνιτεσ"
-- **THEN** the page shows the message "This industry already exists."
-
-#### Scenario: Same letter in a different Unicode encoding
-
-- **GIVEN** an industry named "Bäckerei" is stored, with "ä" as one precomposed
-  character
-- **WHEN** the visitor adds "Bäckerei" with "ä" written as "a" followed by a
-  combining diaeresis
-- **THEN** the page shows the message "This industry already exists."
+- **GIVEN** the industry "Bakery" is stored
+- **WHEN** an admin tries to change its ID
+- **THEN** the change is rejected with an error
 
 ### Requirement: List the industries
 
 The start page SHALL list all stored industries in the order they were added,
-each shown as `<name> (ID <id>)`. When no industry is stored, the page MUST show
-"No industries saved yet." instead of the list.
+each shown by its English name. When no industry is stored, the page MUST show
+"No industries available yet." instead of the list.
 
 #### Scenario: Industries stored
 
-- **GIVEN** "Care service" was added with ID 1, then "Bakery" with ID 2 and
-  "Craftsmen" with ID 3
+- **GIVEN** the initial industries are stored
 - **WHEN** the visitor opens `/`
-- **THEN** the page lists "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen
-  (ID 3)" in that order
+- **THEN** the page lists "Care service", "Bakery", "Butcher" and "Craft trades"
+  in that order
+- **AND** the page offers no form to add an industry
 
 #### Scenario: No industry stored
 
 - **GIVEN** no industry is stored
 - **WHEN** the visitor opens `/`
-- **THEN** the page shows "No industries saved yet."
+- **THEN** the page shows "No industries available yet."
+
+### Requirement: Industry preset values
+
+Each industry SHALL hold a German name, an English name, the start and end of
+its typical tour, the kilometers per day and vehicle, the work days as days of
+the week, the number of vehicles, a vehicle class, and the source of these
+values.
+
+#### Scenario: Read the bakery preset
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client reads the industry with the English name "Bakery"
+- **THEN** it receives the German name "Bäckerei", a tour from 04:00 to 12:00,
+  120 km, Monday to Saturday, 3 vehicles and the vehicle class `compact-van`
+- **AND** it receives a source that is not empty
+
+### Requirement: Optional second tour
+
+An industry SHALL be able to hold a second tour per day with its own start and
+end. The kilometers per day cover both tours of a vehicle together.
+
+#### Scenario: Industry with two tours
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client reads the industry "Care service"
+- **THEN** it receives a first tour from 06:00 to 10:00 and a second tour from
+  16:00 to 20:00
+
+#### Scenario: Industry with one tour
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client reads the industry "Bakery"
+- **THEN** it receives no start and no end for a second tour
+
+### Requirement: Initial industries
+
+After the schema migrations have been applied to an empty database, the backend
+SHALL contain exactly these industries, in this order: "Pflegedienst" / "Care
+service", "Bäckerei" / "Bakery", "Metzgerei" / "Butcher" and "Handwerk" / "Craft
+trades".
+
+#### Scenario: Preset values after setup
+
+- **GIVEN** an empty database
+- **WHEN** all migrations are applied
+- **THEN** the four industries hold these values:
+  - "Care service": 06:00 to 10:00 and 16:00 to 20:00, 80 km, Monday to Sunday,
+    5 vehicles, `small-car`
+  - "Bakery": 04:00 to 12:00, 120 km, Monday to Saturday, 3 vehicles,
+    `compact-van`
+  - "Butcher": 06:00 to 14:00, 100 km, Monday to Saturday, 2 vehicles,
+    `refrigerated-van`
+  - "Craft trades": 07:00 to 17:00, 60 km, Monday to Friday, 6 vehicles,
+    `large-van`
+
+### Requirement: Reject invalid preset values
+
+The backend MUST reject an industry, also from an admin, unless all values are
+within the limits of the Quick Check: tour times in 5-minute steps, a start that
+differs from its end, 1 to 1000 km, at least one work day and none twice, 1 to
+50 vehicles, and one of the vehicle classes `small-car`, `compact-van`,
+`large-van` and `refrigerated-van`. Names MUST have 1 to 100 characters without
+surrounding spaces, and the source MUST NOT be empty.
+
+#### Scenario: Value outside the limits
+
+- **GIVEN** the industry "Bakery" is stored with 120 km per day
+- **WHEN** an admin changes it to 0 km, to 51 vehicles, to a tour start of
+  04:03, to no work day or to an unknown vehicle class
+- **THEN** each change is rejected with an error
+- **AND** the stored industry is unchanged
+
+### Requirement: Reject conflicting tours
+
+The backend MUST reject a second tour that has only a start or only an end, or
+that does not leave a break before and after the first tour. Tours MAY cross
+midnight.
+
+#### Scenario: Overlapping tours
+
+- **GIVEN** an industry with a first tour from 06:00 to 10:00
+- **WHEN** an admin sets a second tour from 09:00 to 12:00, or from 16:00 to
+  07:00
+- **THEN** each change is rejected with an error
+
+#### Scenario: Incomplete second tour
+
+- **GIVEN** an industry with one tour
+- **WHEN** an admin sets a start for the second tour but no end
+- **THEN** the change is rejected with an error
+
+#### Scenario: Second tour across midnight
+
+- **GIVEN** an industry with a first tour from 06:00 to 10:00
+- **WHEN** an admin sets a second tour from 22:00 to 02:00
+- **THEN** the change is stored
+
+### Requirement: Unique industry names
+
+The backend MUST reject an industry whose German name or English name another
+industry already has. Names that differ only in upper and lower case count as
+the same name.
+
+#### Scenario: Same German name in capitals
+
+- **GIVEN** the industry "Bäckerei" / "Bakery" is stored
+- **WHEN** an admin adds an industry named "BÄCKEREI" / "Pastry shop"
+- **THEN** the industry is rejected with an error
+
+#### Scenario: Same English name
+
+- **GIVEN** the industry "Bäckerei" / "Bakery" is stored
+- **WHEN** an admin adds an industry named "Konditorei" / "bakery"
+- **THEN** the industry is rejected with an error
+
+### Requirement: Only an admin changes industries
+
+Everyone SHALL be able to read all industries without signing in. The backend
+MUST refuse every attempt of a visitor to add, change or delete an industry,
+whether signed in or not. An admin is someone with access to the backend's
+administration; the app itself offers no way to change industries.
+
+#### Scenario: Visitor reads the industries
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client that is not signed in reads the industries
+- **THEN** it receives all four
+
+#### Scenario: Visitor tries to change industries
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a visitor's client that is not signed in tries to add, to change and
+  to delete an industry directly in the backend
+- **THEN** each attempt fails with a permission error
+- **AND** the stored industries are unchanged
+
+#### Scenario: Signed-in visitor tries to change industries
+
+- **GIVEN** the initial industries are stored
+- **WHEN** a signed-in visitor's client tries to add, to change and to delete an
+  industry directly in the backend
+- **THEN** each attempt fails with a permission error
+- **AND** the stored industries are unchanged
+
+#### Scenario: Admin changes an industry
+
+- **GIVEN** the start page shows the industry "Bakery"
+- **WHEN** an admin changes its English name to "Bakeries" in the backend's
+  administration and a visitor reloads the page
+- **THEN** the page shows "Bakeries" without a new deployment of the app
+
+### Requirement: Industries not available
+
+When the industries cannot be loaded, the start page SHALL still respond with
+HTTP 200 within 10 seconds and show its heading and explanation, and in place of
+the list the message "The industries could not be loaded. Please try again
+later." The page MUST NOT reveal the cause; the server log MUST state it.
+
+#### Scenario: Backend not configured
+
+- **GIVEN** the app has no backend configuration
+- **WHEN** a visitor opens `/`
+- **THEN** the page responds with HTTP 200 and shows the message
+- **AND** the server log names the missing variable
+
+#### Scenario: Backend does not answer
+
+- **GIVEN** the configured backend accepts connections but never answers
+- **WHEN** a visitor opens `/`
+- **THEN** the page shows the message within 10 seconds

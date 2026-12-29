@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            [_ in never]: never
+            "industries": {
+                  Row: {
+                    "id": number,"km_per_day": number,"name_de": string,"name_en": string,"second_tour_end": string | null,"second_tour_start": string | null,"source": string,"tour_end": string,"tour_start": string,"vehicle_class": Database["public"]['Enums']["vehicle_class"],"vehicle_count": number,"work_days": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"km_per_day": number,"name_de": string,"name_en": string,"second_tour_end"?: string | null,"second_tour_start"?: string | null,"source": string,"tour_end": string,"tour_start": string,"vehicle_class": Database["public"]['Enums']["vehicle_class"],"vehicle_count": number,"work_days": (number)[]
+                  }
+                  Update: {
+                    "id"?: never,"km_per_day"?: number,"name_de"?: string,"name_en"?: string,"second_tour_end"?: string | null,"second_tour_start"?: string | null,"source"?: string,"tour_end"?: string,"tour_start"?: string,"vehicle_class"?: Database["public"]['Enums']["vehicle_class"],"vehicle_count"?: number,"work_days"?: (number)[]
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
@@ -16,7 +30,7 @@ export type Database = {
                            }
           }
           Enums: {
-            [_ in never]: never
+            "vehicle_class": "small-car"|"compact-van"|"large-van"|"refrigerated-van"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -132,7 +146,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "vehicle_class": ["small-car", "compact-van", "large-van", "refrigerated-van"]
           }
         }
 } as const
