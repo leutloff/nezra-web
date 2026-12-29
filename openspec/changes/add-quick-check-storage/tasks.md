@@ -85,7 +85,7 @@ completion gate.
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh checkout, follow the README to start the local Supabase
+- [x] 5.1 In a fresh checkout, follow the README to start the local Supabase
       from an empty database. Run `pnpm install --frozen-lockfile`, `pnpm lint`,
       `pnpm typecheck`, `pnpm test` and `pnpm test:db`; each must exit zero. Run
       `pnpm test:db` a second time against the same database to show that the
