@@ -37,4 +37,5 @@ None.
   keeps working, but may have a different version.
 - Independent of the Supabase changes, so it can be merged before, between or
   after them. Open branches that also add packages may get a conflict in
-  `pnpm-lock.yaml`, which `pnpm install` resolves.
+  `pnpm-lock.yaml`. To resolve it, check out the file from either side of the
+  merge and run `pnpm install`, which adds the missing packages.
