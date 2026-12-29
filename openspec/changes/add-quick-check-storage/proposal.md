@@ -48,8 +48,7 @@ others are on `main`:
 
 ### Modified Capabilities
 
-None. The specs for the start page, the industries and the local SQLite storage
-keep their behavior.
+None. The specs for the start page and the industries keep their behavior.
 
 ## Impact
 

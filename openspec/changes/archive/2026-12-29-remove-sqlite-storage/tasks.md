@@ -5,7 +5,7 @@ are one slice with one completion gate.
 
 ## 1. Prerequisites
 
-- [ ] 1.1 Confirm that the prerequisites hold on an up-to-date main, and stop if
+- [x] 1.1 Confirm that the prerequisites hold on an up-to-date main, and stop if
   one does not: the OpenSpec changes for NZR-16 and NZR-18 are archived;
   `app/page.tsx` reads the industries from Supabase;
   `openspec/specs/industry-profile/spec.md` no longer lets a visitor add an
@@ -22,15 +22,16 @@ are one slice with one completion gate.
 
 ## 2. Code
 
-- [ ] 2.1 Remove the form where a visitor adds an industry, as far as NZR-18
+- [x] 2.1 Remove the form where a visitor adds an industry, as far as NZR-18
   left it: `app/industry-form.tsx`, `createIndustry` in `app/actions.ts`, their
   tests, and the form in `app/start-view.tsx`. Turn the start page test for the
   form around, so that it expects no "Industry name" field and no "Add industry"
   button. Verify that this test fails while the form is still rendered and
   passes once it is gone.
-- [ ] 2.2 Delete `lib/db/` and everything in `lib/industry.ts` that only SQLite
+- [x] 2.2 Delete `lib/db/` and everything in `lib/industry.ts` that only SQLite
   or the form used, with the tests, following decision 3 of the
-  [design](design.md). Delete `lib/industry.ts` itself if nothing is left.
+  [design](design.md). Delete `lib/industry.ts` itself if nothing is left, and
+  then name an existing file in `backend-boundary.test.ts` instead.
   Verify that the search below finds nothing and that `pnpm typecheck` and
   `pnpm test` exit zero.
 
@@ -41,7 +42,7 @@ are one slice with one completion gate.
 
 ## 3. Dependencies
 
-- [ ] 3.1 Run `pnpm remove better-sqlite3 @types/better-sqlite3`. Remove
+- [x] 3.1 Run `pnpm remove better-sqlite3 @types/better-sqlite3`. Remove
   `better-sqlite3` from `allowBuilds` in `pnpm-workspace.yaml`, and delete the
   file if nothing else is in it. Verify that none of the three package files
   mentions SQLite, that the lockfile diff upgrades no other package, and that
@@ -50,9 +51,9 @@ are one slice with one completion gate.
 
 ## 4. Settings and docs
 
-- [ ] 4.1 Remove the `# local database` block from `.gitignore`. Verify that
+- [x] 4.1 Remove the `# local database` block from `.gitignore`. Verify that
   `git check-ignore data/nezra.sqlite` reports no match.
-- [ ] 4.2 Remove the "Local data" section from `README.md`, update
+- [x] 4.2 Remove the "Local data" section from `README.md`, update
   `docs/mvp-scope.md` following decision 8 of the [design](design.md), and
   remove any SQLite rule that NZR-16 left in `AGENTS.md`. Verify that the search
   below finds nothing, that the README still describes the Supabase setup from
@@ -64,12 +65,12 @@ are one slice with one completion gate.
 
 ## 5. Completion gate
 
-- [ ] 5.1 In a fresh clone of the branch, follow the README.
+- [x] 5.1 In a fresh clone of the branch, follow the README.
   `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck` and
   `pnpm test` each exit zero. `pnpm dev` serves `/` with HTTP 200 and shows the
   industries from Supabase without a form to add one. Afterwards no `data/`
   folder exists and `git status --short` is empty.
-- [ ] 5.2 Verify that the search below finds nothing and that
+- [x] 5.2 Verify that the search below finds nothing and that
   `openspec validate remove-sqlite-storage --strict` passes.
 
   ```sh
@@ -83,6 +84,6 @@ are one slice with one completion gate.
 
 - Tell developers in the pull request description to delete `data/` and unset
   `NEZRA_DB_PATH`.
-- Archive the change only after the implementation pull request is reviewed and
-  merged. Verify that `openspec/specs/local-storage/` is gone and that
+- Archive the change in the last commit of the same pull request, as `AGENTS.md`
+  requires. Verify that `openspec/specs/local-storage/` is gone and that
   `openspec validate --all --strict` passes.

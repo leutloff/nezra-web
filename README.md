@@ -59,28 +59,6 @@ pnpm exec openspec list
 pnpm exec openspec validate --all --strict
 ```
 
-## Local data
-
-The app stores its data in a SQLite database at `data/nezra.sqlite` in the
-repository root. It creates the folder and the file on first use, and git
-ignores the database files.
-
-To keep the database somewhere else, set `NEZRA_DB_PATH`:
-
-```sh
-export NEZRA_DB_PATH=/path/to/nezra.sqlite
-pnpm dev
-```
-
-To start over with an empty database, stop the app and delete the database with
-its journal files:
-
-```sh
-rm -f "${NEZRA_DB_PATH:-data/nezra.sqlite}" \
-  "${NEZRA_DB_PATH:-data/nezra.sqlite}-wal" \
-  "${NEZRA_DB_PATH:-data/nezra.sqlite}-shm"
-```
-
 ## Supabase
 
 Shared data such as the industries is stored in

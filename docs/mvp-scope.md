@@ -58,9 +58,7 @@ texts come from one translation file per language.
   anonymous per-visitor identity, and no one else's; enforce this with Supabase
   authorization policies (NZR-19)
 - Let everyone read industries and only an admin change them (NZR-18)
-- Set up Supabase next to SQLite and change the storage rule in `AGENTS.md`
-  (NZR-16)
-- Remove SQLite once the industries come from Supabase (NZR-15)
+- Set up Supabase and change the storage rule in `AGENTS.md` (NZR-16)
 
 ## Data model
 
