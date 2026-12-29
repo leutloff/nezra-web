@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     // .claude/worktrees holds checkouts of other branches.
-    exclude: [...configDefaults.exclude, ".claude/**"],
+    // *.db.test.ts files need the local Supabase; `pnpm test:db` runs them.
+    exclude: [...configDefaults.exclude, ".claude/**", "**/*.db.test.ts"],
   },
 });
