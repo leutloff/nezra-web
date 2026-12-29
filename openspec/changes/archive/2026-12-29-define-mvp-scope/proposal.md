@@ -9,7 +9,7 @@ rules apply.
 
 ## What Changes
 
-- Add [`docs/mvp-scope.md`](../../../docs/mvp-scope.md) with the essential
+- Add [`docs/mvp-scope.md`](../../../../docs/mvp-scope.md) with the essential
   frontend elements, the required backend logic, the minimal data model, the
   rules and the postponed features.
 - Start with two languages: German for the target audience and English for
@@ -35,9 +35,9 @@ None.
 
 None. This change only documents decisions and changes no behavior, so
 `.openspec.yaml` sets `skip_specs: true`. The
-[industry-profile](../../specs/industry-profile/spec.md) and
-[local-storage](../../specs/local-storage/spec.md) specs keep describing the app
-as it is until NZR-18 and NZR-15 change it.
+[industry-profile](../../../specs/industry-profile/spec.md) and
+[local-storage](../../../specs/local-storage/spec.md) specs keep describing the
+app as it is until NZR-18 and NZR-15 change it.
 
 ## Impact
 
