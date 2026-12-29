@@ -10,8 +10,8 @@ shapes the approach:
   yet, and the repository has no validation library.
 - The formulas come from the
   [business logic spec](https://github.com/leutloff/nezra-proto/blob/main/docs/business-logic-spec.md).
-  The [MVP scope](../../../docs/mvp-scope.md) takes precedence, for example for
-  the limit of 1000 km.
+  The [MVP scope](../../../../docs/mvp-scope.md) takes precedence, for example
+  for the limit of 1000 km.
 - NZR-19 passes unknown data from the browser and stores decision, reason codes,
   total power and the version of the constants. NZR-20 runs the same code in the
   browser on every input.

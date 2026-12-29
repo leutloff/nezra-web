@@ -15,13 +15,13 @@ core, which the storage
 - Calculate charging window, energy and charging time per vehicle, total power
   and weekly energy.
 - Accept one or two tours per day, because the care service of
-  [NZR-18](../store-industry-presets/proposal.md) drives in the morning and in
-  the evening.
+  [NZR-18](../../store-industry-presets/proposal.md) drives in the morning and
+  in the evening.
 - Check all inputs. Invalid input gives errors that name the field, never a
   result.
 - Keep the constants and the four vehicle classes in one versioned file, each
   value with its source and each class with a German and an English name.
-- Add to the [MVP scope](../../../docs/mvp-scope.md) what counts as charging
+- Add to the [MVP scope](../../../../docs/mvp-scope.md) what counts as charging
   window, that load management is always used, and that battery capacity plays
   no role.
 
@@ -78,6 +78,6 @@ None.
 - `docs/mvp-scope.md` gets the new rules.
 - No new dependency, no database and no network access. The change does not
   depend on NZR-16 or NZR-18.
-- [`add-quick-check-storage`](../add-quick-check-storage/design.md) (NZR-19)
+- [`add-quick-check-storage`](../../add-quick-check-storage/design.md) (NZR-19)
   plans one tour per check. It needs a second tour before it is applied. Its
   task 1.1 already compares the plan with this change.
