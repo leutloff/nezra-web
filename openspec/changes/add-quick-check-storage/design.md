@@ -101,7 +101,7 @@ between browser tabs, and realtime updates.
    makes the session-refreshing proxy unnecessary that the NZR-16 plan expects
    from this change; it would run on every request to serve four actions.
 9. **Expected failures are return values.** Each action returns
-   `{ ok: true, … }` or `{ ok: false, error }`, as `lib/industry.ts` does today.
+   `{ ok: true, … }` or `{ ok: false, error }`.
    `error` is `invalid_input` with the affected fields, `unknown_industry`,
    `no_visitor`, `not_found` or `unavailable`. These are codes, since the
    visible texts exist in two languages and belong to NZR-24. An update or

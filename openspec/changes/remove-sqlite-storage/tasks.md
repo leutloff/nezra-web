@@ -77,7 +77,6 @@ are one slice with one completion gate.
   git grep -niE 'sqlite|NEZRA_DB_PATH' -- \
     ':!openspec/changes/archive' \
     ':!openspec/changes/remove-sqlite-storage' \
-    ':!openspec/changes/add-quick-check-storage' \
     ':!openspec/specs/local-storage'
   ```
 
