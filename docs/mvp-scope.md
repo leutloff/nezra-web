@@ -81,6 +81,11 @@ texts come from one translation file per language.
 - The building's base load is 4 kW.
 - Each vehicle charges with at most 11 kW.
 - Charging efficiency is 90 %. Nothing else is added to the consumption.
+- The charging window is all time outside the tours. With two tours, both breaks
+  count.
+- Load management is always used. It spreads the charging over the whole
+  charging window.
+- Battery capacity plays no role in the decision.
 - The calculation uses the value in the consumption field, which starts at the
   value of the vehicle class.
 - The number of weekdays affects only the weekly energy.
