@@ -4,22 +4,34 @@ Guide users towards a well designed charging solution for their small fleet.
 
 ## How we work
 
-- Keep this file a map. Point at specs, decisions, commands, constraints — do not paste the whole manual here.
-- Always OpenSpec. Every change lives in `openspec/`: propose → review → apply one slice. Code only from a change.
+- Keep this file a map. Point at specs, decisions, commands, constraints — do
+  not paste the whole manual here.
+- Always OpenSpec. Every change lives in `openspec/`: propose → review → apply
+  one slice. Code only from a change.
 - Specs in English.
+- Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
+  default rules, none disabled.
 
 ## Stack
 
 - TypeScript throughout, `strict`.
-- We start with a local web app. Persist with SQLite on disk so a refresh keeps the data.
-- A slice is done when lint, typecheck, and tests all pass. Drive them from `package.json` scripts; add those scripts if they are missing.
+- We start with a local web app. Persist with SQLite on disk so a refresh keeps
+  the data.
+- A slice is done when lint, typecheck, and tests all pass. Drive them from
+  `package.json` scripts; add those scripts if they are missing.
 - Tests cover the spec scenarios you just shipped.
 
 ## Product
 
 - **Who:** Owners of a small business with a small vehicle fleet
-- **Problem:** They want to invest in electric mobility infrastructure but lack the expertise, especially for calculating with volatile power production and consumption
-- **Solution:** We provide a guide for evaluating various scenarios to ensure a sound investment.
-- **MVP scope:** [docs/mvp-scope.md](docs/mvp-scope.md) — read it before planning a Quick Check change.
+- **Problem:** They want to invest in electric mobility infrastructure but lack
+  the expertise, especially for calculating with volatile power production and
+  consumption
+- **Solution:** We provide a guide for evaluating various scenarios to ensure a
+  sound investment.
+- **MVP scope:** [docs/mvp-scope.md](docs/mvp-scope.md) — read it before
+  planning a Quick Check change.
 
-Look: [Nezra wordmark](./public/icon/nezra-logo-wordmark.png), Bricolage headings, Lato body. Base Color is teal #2E6B70 (from the logo). Other colors and chrome come later.
+Look: [Nezra wordmark](./public/icon/nezra-logo-wordmark.png), Bricolage
+headings, Lato body. Base Color is teal #2E6B70 (from the logo). Other colors
+and chrome come later.

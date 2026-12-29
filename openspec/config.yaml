@@ -2,7 +2,11 @@ schema: spec-driven
 
 context: |
   Write all specs and other OpenSpec artifacts in English.
-  Before planning a Quick Check change, read docs/mvp-scope.md. It states what belongs to the MVP and which rules apply.
+  Wrap Markdown lines at 80 characters. All artifacts and specs must pass
+  markdownlint with its default rules, none disabled. Use a list instead of a
+  table when a table row would be longer than 80 characters.
+  Before planning a Quick Check change, read docs/mvp-scope.md. It states what
+  belongs to the MVP and which rules apply.
 skillsScope: project
 
 # Project context (optional)
