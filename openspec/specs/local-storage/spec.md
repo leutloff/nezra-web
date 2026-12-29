@@ -2,13 +2,17 @@
 
 ## Purpose
 
-Keeps Nezra's data in a local database file on the developer's disk, so entered data survives page refreshes and app restarts without any manual database setup.
+Keeps Nezra's data in a local database file on the developer's disk, so entered
+data survives page refreshes and app restarts without any manual database setup.
 
 ## Requirements
 
 ### Requirement: Database created on first use
 
-The app SHALL store its data in a single SQLite database file, by default `data/nezra.sqlite` relative to the repository root. When the file or its folder does not exist, the app MUST create them on first use without manual setup. The location MUST be overridable through the `NEZRA_DB_PATH` environment variable.
+The app SHALL store its data in a single SQLite database file, by default
+`data/nezra.sqlite` relative to the repository root. When the file or its folder
+does not exist, the app MUST create them on first use without manual setup. The
+location MUST be overridable through the `NEZRA_DB_PATH` environment variable.
 
 #### Scenario: First start on a fresh checkout
 
@@ -26,7 +30,8 @@ The app SHALL store its data in a single SQLite database file, by default `data/
 
 ### Requirement: Database file kept out of version control
 
-The database file and its journal files at the default location MUST be ignored by git.
+The database file and its journal files at the default location MUST be ignored
+by git.
 
 #### Scenario: Status after use
 
@@ -36,7 +41,9 @@ The database file and its journal files at the default location MUST be ignored 
 
 ### Requirement: Automatic schema migrations
 
-The app SHALL bring the database schema up to date with ordered, numbered migrations each time it opens the database. Each migration MUST be applied at most once per database, completely or not at all, and MUST keep existing data.
+The app SHALL bring the database schema up to date with ordered, numbered
+migrations each time it opens the database. Each migration MUST be applied at
+most once per database, completely or not at all, and MUST keep existing data.
 
 #### Scenario: New database receives the full schema
 
@@ -47,7 +54,8 @@ The app SHALL bring the database schema up to date with ordered, numbered migrat
 
 #### Scenario: Up-to-date database is left unchanged
 
-- **GIVEN** a database to which all migrations were already applied and that holds data
+- **GIVEN** a database to which all migrations were already applied and that
+  holds data
 - **WHEN** the app opens the database again
 - **THEN** no migration runs a second time
 - **AND** the stored data is unchanged
@@ -61,7 +69,8 @@ The app SHALL bring the database schema up to date with ordered, numbered migrat
 
 ### Requirement: Data survives refresh and restart
 
-Data saved through the app SHALL remain available after the page is reloaded and after the app process is stopped and started again with the same database file.
+Data saved through the app SHALL remain available after the page is reloaded and
+after the app process is stopped and started again with the same database file.
 
 #### Scenario: Reload after saving
 
@@ -72,5 +81,6 @@ Data saved through the app SHALL remain available after the page is reloaded and
 #### Scenario: Restart after saving
 
 - **GIVEN** a value was saved through the app
-- **WHEN** the app process is stopped and started again with the same database file
+- **WHEN** the app process is stopped and started again with the same database
+  file
 - **THEN** the saved value is still available

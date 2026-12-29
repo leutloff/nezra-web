@@ -2,18 +2,24 @@
 
 ## Purpose
 
-Lets a fleet owner record industries such as care service, bakery or craftsmen, each identified by a unique ID. Later changes attach each industry's typical fleet usage, such as shift plans, to these records.
+Lets a fleet owner record industries such as care service, bakery or craftsmen,
+each identified by a unique ID. Later changes attach each industry's typical
+fleet usage, such as shift plans, to these records.
 
 ## Requirements
 
 ### Requirement: Add an industry
 
-The start page SHALL offer a form with a text field labelled "Industry name" and an "Add industry" button. Adding stores a new industry with the entered name, after trimming surrounding whitespace, and keeps all existing industries. After a successful add, the field is empty again.
+The start page SHALL offer a form with a text field labelled "Industry name" and
+an "Add industry" button. Adding stores a new industry with the entered name,
+after trimming surrounding whitespace, and keeps all existing industries. After
+a successful add, the field is empty again.
 
 #### Scenario: Add the first industry
 
 - **GIVEN** no industry is stored
-- **WHEN** the visitor enters "  Care service  " in "Industry name" and selects "Add industry"
+- **WHEN** the visitor enters " Care service " in "Industry name" and selects
+  "Add industry"
 - **THEN** one industry named "Care service" is stored
 - **AND** the "Industry name" field is empty
 
@@ -25,7 +31,8 @@ The start page SHALL offer a form with a text field labelled "Industry name" and
 
 ### Requirement: Unique industry ID
 
-Each industry SHALL receive a positive integer ID when it is added. No two industries MAY share an ID, and an industry's ID MUST NOT change.
+Each industry SHALL receive a positive integer ID when it is added. No two
+industries MAY share an ID, and an industry's ID MUST NOT change.
 
 #### Scenario: Different IDs
 
@@ -41,7 +48,8 @@ Each industry SHALL receive a positive integer ID when it is added. No two indus
 
 ### Requirement: Reject an invalid industry name
 
-The app MUST reject an industry name that is empty after trimming or longer than 100 characters, add no industry, and tell the visitor why.
+The app MUST reject an industry name that is empty after trimming or longer than
+100 characters, add no industry, and tell the visitor why.
 
 #### Scenario: Empty name
 
@@ -59,7 +67,11 @@ The app MUST reject an industry name that is empty after trimming or longer than
 
 ### Requirement: Reject a duplicate industry
 
-The app MUST reject an industry whose name matches a stored industry's name after trimming, Unicode NFC normalization and Unicode full case folding. Case variants in any script therefore count as duplicates, such as "ß", "ẞ" and "SS", or "Σ", "σ" and "ς". It MUST add no industry, keep the stored one unchanged, and show the message "This industry already exists."
+The app MUST reject an industry whose name matches a stored industry's name
+after trimming, Unicode NFC normalization and Unicode full case folding. Case
+variants in any script therefore count as duplicates, such as "ß", "ẞ" and "SS",
+or "Σ", "σ" and "ς". It MUST add no industry, keep the stored one unchanged, and
+show the message "This industry already exists."
 
 #### Scenario: Same name
 
@@ -71,7 +83,7 @@ The app MUST reject an industry whose name matches a stored industry's name afte
 #### Scenario: Different casing and surrounding spaces
 
 - **GIVEN** an industry named "Bakery" is stored
-- **WHEN** the visitor adds "  BAKERY  "
+- **WHEN** the visitor adds " BAKERY "
 - **THEN** the page shows the message "This industry already exists."
 - **AND** the stored industry is still named "Bakery"
 
@@ -101,19 +113,25 @@ The app MUST reject an industry whose name matches a stored industry's name afte
 
 #### Scenario: Same letter in a different Unicode encoding
 
-- **GIVEN** an industry named "Bäckerei" is stored, with "ä" as one precomposed character
-- **WHEN** the visitor adds "Bäckerei" with "ä" written as "a" followed by a combining diaeresis
+- **GIVEN** an industry named "Bäckerei" is stored, with "ä" as one precomposed
+  character
+- **WHEN** the visitor adds "Bäckerei" with "ä" written as "a" followed by a
+  combining diaeresis
 - **THEN** the page shows the message "This industry already exists."
 
 ### Requirement: List the industries
 
-The start page SHALL list all stored industries in the order they were added, each shown as "<name> (ID <id>)". When no industry is stored, the page MUST show "No industries saved yet." instead of the list.
+The start page SHALL list all stored industries in the order they were added,
+each shown as `<name> (ID <id>)`. When no industry is stored, the page MUST show
+"No industries saved yet." instead of the list.
 
 #### Scenario: Industries stored
 
-- **GIVEN** "Care service" was added with ID 1, then "Bakery" with ID 2 and "Craftsmen" with ID 3
+- **GIVEN** "Care service" was added with ID 1, then "Bakery" with ID 2 and
+  "Craftsmen" with ID 3
 - **WHEN** the visitor opens `/`
-- **THEN** the page lists "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen (ID 3)" in that order
+- **THEN** the page lists "Care service (ID 1)", "Bakery (ID 2)" and "Craftsmen
+  (ID 3)" in that order
 
 #### Scenario: No industry stored
 
