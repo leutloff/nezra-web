@@ -44,7 +44,9 @@ pnpm typecheck
 pnpm test
 ```
 
-A slice is done when all three pass.
+A slice is done when all three pass. `pnpm lint` checks the code and all
+Markdown files; `pnpm lint:md` checks only the Markdown. Lines wrap at 80
+characters.
 
 ## Local data
 

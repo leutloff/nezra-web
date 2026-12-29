@@ -25,8 +25,9 @@ a formatter of their choice.
    `pnpm lint` would add a fourth step to the gate that is easy to forget. The
    two sub-scripts still allow running only one of them.
 3. **The configuration selects files and changes no rule.**
-   `.markdownlint-cli2.jsonc` sets only `globs` (`**/*.md`), `gitignore: true`
-   and `ignores` for `.agents/skills/` and `.claude/`. The skill files are
+   `.markdownlint-cli2.jsonc` sets only `globs` (`**/*.md`), `gitignore: true`,
+   `ignores` for `.agents/skills/` and `.claude/`, and `noInlineConfig: true`,
+   so a comment in a file cannot disable a rule either. The skill files are
    generated and `openspec update` overwrites them. `.claude/` holds links to
    these skills and checkouts of other branches, which ESLint ignores too.
 4. **Rewrap the archive instead of ignoring it.** Every finished change moves
@@ -35,9 +36,9 @@ a formatter of their choice.
    breaks change, plus the few places where wrapping alone does not help: four
    long code lines or commands and one placeholder that reads as HTML.
 5. **Tests run the real command.** A Vitest file checks the script wiring in
-   `package.json`, that the configuration disables no rule, and that a long line
-   in a temporary file is reported. This covers the spec scenarios without
-   touching project files.
+   `package.json`, that the configuration disables no rule, and runs the command
+   with the real configuration in a temporary project. This covers the spec
+   scenarios without touching project files.
 
 ## Risks / Trade-offs
 

@@ -23,6 +23,13 @@ generated skill files are not part of the project's Markdown.
 - **THEN** the command names the file, the line and the rule MD013
 - **AND** it exits with a nonzero status
 
+#### Scenario: Refuse to disable a rule inside a file
+
+- **GIVEN** a Markdown file contains a comment that disables a rule and a line
+  that breaks this rule
+- **WHEN** a developer runs `pnpm lint:md`
+- **THEN** the command reports the violation and exits with a nonzero status
+
 #### Scenario: Detect a Markdown violation through the lint command
 
 - **GIVEN** a Markdown file violates a default markdownlint rule and all
