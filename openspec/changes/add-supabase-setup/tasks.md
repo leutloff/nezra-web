@@ -81,7 +81,7 @@ Begin only after review and approval of the [proposal](proposal.md). Groups 1 to
 
 ## 6. Hosted project
 
-- [ ] 6.1 Manual step for the project owner: create the Supabase project in the
+- [x] 6.1 Manual step for the project owner: create the Supabase project in the
   specific region `eu-central-1` (Frankfurt), run `pnpm supabase login`,
   `pnpm supabase link` and `pnpm supabase db push --remote`, and set the
   hosted URL and publishable key in `.env.local`. Verify that the dashboard
