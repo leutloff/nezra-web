@@ -15,6 +15,8 @@ Guide users towards a well designed charging solution for their small fleet.
   commit is the one that completes the pull request.
 - When all tasks of a change are done, archive it in the same pull request. The
   archive commit is always the last commit of the pull request.
+- Mark a Linear issue as done only when its implementation is merged to `main`
+  and its spec is archived. A merged plan is not enough.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.
