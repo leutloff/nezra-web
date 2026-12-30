@@ -10,7 +10,7 @@ shadcn components needs access to `ui.shadcn.com`.
   and 5). Extend `backend-boundary.test.ts` with an import of
   `@/lib/backend/supabase/client` from `app/page.tsx`. Verify that `pnpm lint`,
   `pnpm typecheck` and `pnpm test` pass.
-- [ ] 1.2 Run `pnpm dlx shadcn@4.24.1 init --defaults` and correct its output
+- [x] 1.2 Run `pnpm dlx shadcn@4.24.1 init --defaults` and correct its output
   (decisions 2 to 4). Extend `app/styles.test.ts`: `--primary` refers to
   `--nezra-teal`, and no file in `app/` imports `next/font/google`. Verify that
   `pnpm test` passes, that both new checks fail with the uncorrected output, and

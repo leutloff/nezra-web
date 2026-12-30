@@ -5,11 +5,11 @@ import { expect, test } from "vitest";
 
 const appDir = join(process.cwd(), "app");
 
-function cssFiles(dir: string): string[] {
+function files(dir: string, extension: RegExp): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return cssFiles(path);
-    return entry.name.endsWith(".css") ? [path] : [];
+    if (entry.isDirectory()) return files(path, extension);
+    return extension.test(entry.name) ? [path] : [];
   });
 }
 
@@ -22,7 +22,7 @@ function rule(css: string, selector: RegExp): string {
 const globals = readFileSync(join(appDir, "globals.css"), "utf8");
 
 test("the base color #2E6B70 is declared once, as a named custom property", () => {
-  const declarations = cssFiles(appDir).flatMap((file) =>
+  const declarations = files(appDir, /\.css$/).flatMap((file) =>
     readFileSync(file, "utf8")
       .split("\n")
       .filter((line) => /#2e6b70/i.test(line)),
@@ -41,4 +41,23 @@ test("headings use Bricolage Grotesque and the base color property", () => {
 
 test("body text uses Lato", () => {
   expect(rule(globals, /body/)).toMatch(/font-family:\s*"Lato",/);
+});
+
+test("primary controls use the base color property", () => {
+  const primary = globals.match(/^\s*--primary:.*$/gm);
+
+  expect(primary?.map((line) => line.trim())).toEqual([
+    "--primary: var(--nezra-teal);",
+  ]);
+});
+
+test("no file loads fonts through next/font/google", () => {
+  // Match the import, so that this file does not find itself.
+  const importing = files(appDir, /\.[cm]?[jt]sx?$/).filter((file) =>
+    /(from|import)\s*\(?\s*["']next\/font\/google["']/.test(
+      readFileSync(file, "utf8"),
+    ),
+  );
+
+  expect(importing).toEqual([]);
 });
