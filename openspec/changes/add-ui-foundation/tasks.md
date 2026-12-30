@@ -5,7 +5,7 @@ shadcn components needs access to `ui.shadcn.com`.
 
 ## 1. Styling
 
-- [ ] 1.1 Add Tailwind CSS with `postcss.config.mjs`, and the `@/` alias in
+- [x] 1.1 Add Tailwind CSS with `postcss.config.mjs`, and the `@/` alias in
   `tsconfig.json`, `vitest.config.mts` and `vitest.db.config.mts` (decisions 1
   and 5). Extend `backend-boundary.test.ts` with an import of
   `@/lib/backend/supabase/client` from `app/page.tsx`. Verify that `pnpm lint`,

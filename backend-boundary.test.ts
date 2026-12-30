@@ -12,6 +12,7 @@ async function restrictedImports(filePath: string, source: string) {
 test.each([
   ["app/page.tsx", "@supabase/supabase-js"],
   ["app/page.tsx", "../lib/backend/supabase/client"],
+  ["app/page.tsx", "@/lib/backend/supabase/client"],
   ["lib/quick-check/run-quick-check.ts", "../backend/supabase/server"],
 ])("pnpm lint reports %s importing %s", async (filePath, source) => {
   expect(await restrictedImports(filePath, source)).toHaveLength(1);

@@ -17,6 +17,7 @@ Guide users towards a well designed charging solution for their small fleet.
   archive commit is always the last commit of the pull request.
 - Mark a Linear issue as done only when its implementation is merged to `main`
   and its spec is archived. A merged plan is not enough.
+- Always answer in English.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.

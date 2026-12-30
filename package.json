@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@fission-ai/openspec": "2.4.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.5",
@@ -46,6 +47,7 @@
     "markdownlint-cli2": "^0.25.0",
     "pg": "^8.23.1",
     "supabase": "3.8.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
