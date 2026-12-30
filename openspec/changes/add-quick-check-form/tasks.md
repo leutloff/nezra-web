@@ -42,10 +42,15 @@ and 5.2 need a running local Supabase, task 3.1 needs access to
   the scenarios of the [form spec](specs/quick-check-form/spec.md) for filling,
   preselection, tour, second tour, vehicles, adjusted consumption, number format
   and errors. Verify that `pnpm test` passes.
-- [ ] 3.3 Add the warning before a change of industry (decision 7). Test all
+- [ ] 3.3 Add the notice about a replaced consumption (decision 14). Test all
+  scenarios of "Notice about a replaced consumption", and that neither an empty
+  nor an invalid field leads to a notice, while a number entered without a
+  previous class does. Verify that `pnpm test` passes and, in a browser, that
+  the text on the highlighted field has a contrast of at least 4.5:1.
+- [ ] 3.4 Add the warning before a change of industry (decision 7). Test all
   four scenarios of "Confirm before overwriting", with the button and with
   Escape. Verify that `pnpm test` passes.
-- [ ] 3.4 Test that switching the language keeps the chosen industry and all
+- [ ] 3.5 Test that switching the language keeps the chosen industry and all
   inputs, and translates labels, classes, badge and errors. Verify that
   `pnpm test` passes.
 
@@ -61,9 +66,10 @@ and 5.2 need a running local Supabase, task 3.1 needs access to
 ## 5. Documentation and completion gate
 
 - [ ] 5.1 Update `docs/mvp-scope.md`: the first industry is preselected; the
-  second tour can be added and removed; without industries, the form can be
-  filled in by hand. Update `README.md`, where it says that the start page lists
-  the industries. Verify that `pnpm lint:md` passes.
+  second tour can be added and removed; a notice names the consumption that a new
+  vehicle class replaced; without industries, the form can be filled in by hand.
+  Update `README.md`, where it says that the start page lists the industries.
+  Verify that `pnpm lint:md` passes.
 - [ ] 5.2 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db` and
   `pnpm exec next build`, and verify that all exit with status zero. In a
   browser with the local Supabase, choose each industry in both languages and

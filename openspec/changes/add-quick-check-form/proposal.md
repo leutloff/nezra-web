@@ -23,6 +23,8 @@ deltas build on the specs it leaves behind.
   A button adds an optional second tour, and another one removes it.
 - Vehicles: number, vehicle class and consumption. A changed consumption shows
   the badge "angepasst" and can be reset to the value of the class.
+- When another vehicle class replaces a changed consumption, highlight the field
+  and name the previous value. The visitor does not have to confirm anything.
 - Show errors next to the field, in both languages, and keep what the visitor
   typed.
 - Ask before a change of industry overwrites edited values.
@@ -39,6 +41,9 @@ The product owner decided on 2026-12-29:
 - Without industries, the form stays usable but empty.
 - The second tour is added and removed with buttons, not with a switch between
   one and two tours.
+
+On 2026-12-30, the product owner added that a visitor is told when a new vehicle
+class replaces an adjusted consumption, with a visual hint only.
 
 Out of scope: the result (NZR-22), assumptions (NZR-23), and saving and
 restoring a check (NZR-24). Until NZR-24, a refresh resets the form.

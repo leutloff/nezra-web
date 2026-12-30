@@ -96,6 +96,54 @@ class.
 - **THEN** the consumption is 26 kWh/100 km
 - **AND** the badge "angepasst" is not shown
 
+### Requirement: Notice about a replaced consumption
+
+When choosing a vehicle class replaces a consumption that differs from the value
+of the previous class, the form SHALL highlight the field and show a notice next
+to it that names the replaced value. The notice MUST NOT rely on color alone,
+need a confirmation or move the focus. Assistive technology MUST announce it. It
+stays until the visitor edits or resets the consumption or changes the industry.
+
+#### Scenario: Adjusted value replaced
+
+- **GIVEN** the vehicle class is "Kleintransporter" and the consumption was
+  changed to 25 kWh/100 km
+- **WHEN** the visitor chooses "Transporter"
+- **THEN** the consumption is 26 and its field is highlighted
+- **AND** a notice next to it says "Auf Klassenwert gesetzt, vorher 25"
+- **AND** the focus stays on the vehicle class
+
+#### Scenario: Class value replaced
+
+- **GIVEN** the vehicle class is "Kleintransporter" with 22 kWh/100 km
+- **WHEN** the visitor chooses "Transporter"
+- **THEN** the consumption is 26, without a highlight or a notice
+
+#### Scenario: Several class changes in a row
+
+- **GIVEN** the notice names the previous value 25
+- **WHEN** the visitor chooses "Kühltransporter"
+- **THEN** the consumption is 30 and the notice still names 25
+
+#### Scenario: Continue after the notice
+
+- **GIVEN** the field is highlighted and shows the notice
+- **WHEN** the visitor edits the consumption
+- **THEN** highlight and notice disappear
+
+#### Scenario: Value stays the same
+
+- **GIVEN** the vehicle class is "Kleintransporter" and the consumption was
+  changed to 26 kWh/100 km
+- **WHEN** the visitor chooses "Transporter"
+- **THEN** the consumption is still 26, without a highlight or a notice
+
+#### Scenario: Notice in English
+
+- **GIVEN** the notice names the previous value 25 in German
+- **WHEN** the visitor switches to English
+- **THEN** the notice says "Set to class value, previously 25"
+
 ### Requirement: Adjusted consumption
 
 When the consumption differs from the value of the vehicle class, the form SHALL

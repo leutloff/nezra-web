@@ -102,6 +102,25 @@ table has no column for them, and an admin can add industries.
     that names its limits. A new code therefore fails `pnpm typecheck` until
     both languages have a text. No weekday arrives as `OUT_OF_RANGE` for
     `workDaysPerWeek` and gets its own text.
+14. **A replaced consumption gets a quiet, lasting notice at the field.** A
+    light teal background catches the eye, and the line below says what was
+    lost: "Auf Klassenwert gesetzt, vorher 25". Details:
+    - A dialog or a toast would interrupt or appear far from the field. Bold
+      text or color alone would show that something changed, but not what, and
+      would miss visitors who do not see the difference.
+    - There is no timer and no animation. The notice waits until the visitor
+      looks at the field, needs no click, and leaves with the next edit or reset
+      of the consumption or with a new industry.
+    - The state holds the replaced text, or nothing. A further class change
+      keeps it, because arrow keys in a closed select can pass through several
+      classes, and the visitor's own value is still the one they lost.
+    - It appears only when a number was replaced by a different one. An empty or
+      invalid field contains nothing worth naming. Without a previous class, any
+      number the visitor entered counts as adjusted.
+    - The text sits in an element with `role="status"` that is always present,
+      so screen readers announce it without moving the focus.
+    - The background uses the base color with low opacity, so no new brand color
+      is needed.
 
 ## Risks / Trade-offs
 
