@@ -18,11 +18,11 @@ shadcn components needs access to `ui.shadcn.com`.
 
 ## 2. Language
 
-- [ ] 2.1 Add `lib/i18n/` with `de.ts`, `en.ts` and the language type, cookie
+- [x] 2.1 Add `lib/i18n/` with `de.ts`, `en.ts` and the language type, cookie
   name and fallback to German (decision 6). Test the fallback for a missing and
   an unknown value. Verify that `pnpm test` passes and that `pnpm typecheck`
   fails and names the text after removing one from `en.ts`; put it back.
-- [ ] 2.2 Add the `LanguageProvider`, `useLanguage()` and the switch in `app/`,
+- [x] 2.2 Add the `LanguageProvider`, `useLanguage()` and the switch in `app/`,
   and let `app/layout.tsx` read the cookie (decisions 7 and 8). Test the switch:
   German first, English after a click and German after another, the document
   language, `aria-pressed`, no cookie before the first click, and the cookie
@@ -30,7 +30,7 @@ shadcn components needs access to `ui.shadcn.com`.
 
 ## 3. Start page
 
-- [ ] 3.1 Add the header and let `StartView` take all texts and the industry
+- [x] 3.1 Add the header and let `StartView` take all texts and the industry
   names from the chosen language (decisions 9 and 10). Change the metadata
   description to German. Rewrite the `StartView` tests for the scenarios of the
   [header](specs/local-web-app/spec.md) and the
