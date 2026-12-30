@@ -48,6 +48,31 @@ A slice is done when all three pass. `pnpm lint` checks the code and all
 Markdown files; `pnpm lint:md` checks only the Markdown. Lines wrap at 80
 characters.
 
+## Interface
+
+### Add a text
+
+Every text a visitor sees exists in German and English:
+
+1. Add the text to `lib/i18n/de.ts`.
+2. Add it under the same key to `lib/i18n/en.ts`. Until you do, `pnpm typecheck`
+   fails and names the missing key.
+3. Read it in a client component inside the `LanguageProvider`:
+   `const { t } = useLanguage();`, then for example `t.header.title`.
+
+### Add a component
+
+Styled components come from [shadcn/ui](https://ui.shadcn.com/docs/components).
+Add one by its name, for example `input`:
+
+```sh
+pnpm dlx shadcn@4.24.1 add input
+```
+
+The command writes the component to `components/ui/`, where it belongs to this
+repository. Check with `git diff` that it did not change the colors or fonts in
+`app/globals.css`, and run the quality checks.
+
 ## OpenSpec
 
 Every change is planned in [openspec/](openspec/) first. `pnpm install` also

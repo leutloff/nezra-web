@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 // Tests that need the local Supabase. `pnpm test` runs all other tests.
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   test: {
     environment: "node",
     include: ["**/*.db.test.ts"],

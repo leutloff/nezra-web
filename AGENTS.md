@@ -17,6 +17,7 @@ Guide users towards a well designed charging solution for their small fleet.
   archive commit is always the last commit of the pull request.
 - Mark a Linear issue as done only when its implementation is merged to `main`
   and its spec is archived. A merged plan is not enough.
+- Always answer in English.
 - Specs in English.
 - Wrap Markdown lines at 80 characters. Markdown passes markdownlint with its
   default rules, none disabled.
@@ -28,6 +29,10 @@ Guide users towards a well designed charging solution for their small fleet.
   Supabase.
 - Schema changes are migrations in `supabase/migrations/`. Access Supabase only
   through `lib/backend/`.
+- Interface texts live in `lib/i18n/`, one file per language. Never write them
+  into a component; read them with `useLanguage()`.
+- UI components are Tailwind CSS and shadcn/ui, in `components/ui/`. Colors and
+  fonts are set in `app/globals.css`. See [README.md](README.md#interface).
 - A slice is done when lint, typecheck, and tests all pass. Drive them from
   `package.json` scripts; add those scripts if they are missing. If it touches
   `lib/backend/` or `supabase/`, `pnpm test:db` must pass too.

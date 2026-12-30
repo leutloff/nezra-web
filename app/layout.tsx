@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource/lato/400.css";
 import "@fontsource/lato/700.css";
 import "./globals.css";
+import { LANGUAGE_COOKIE, toLanguage } from "@/lib/i18n/language";
+
+import { LanguageProvider } from "./language-provider";
 
 export const metadata: Metadata = {
   title: "Nezra",
-  description: "Plan electric vehicle charging for your small fleet.",
+  description:
+    "Planen Sie das Laden von Elektrofahrzeugen für Ihre kleine Flotte.",
   icons: {
     icon: [
       { url: "/icon/favicon.ico", sizes: "any" },
@@ -20,10 +25,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const language = toLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
+
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang={language}>
+      <body>
+        <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

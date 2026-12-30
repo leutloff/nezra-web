@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Developers can install and verify Nezra from a fresh checkout, then open a local
-start page that explains how Nezra helps small fleet owners.
+Developers can install and verify Nezra from a fresh checkout and open a start
+page with the Nezra look.
 
 ## Requirements
 
@@ -23,8 +23,9 @@ Node 24 and pnpm versions pinned in the repository.
 
 ### Requirement: Local start page
 
-The app SHALL serve a start page at `/` that identifies Nezra and explains its
-purpose without requiring database setup.
+The app SHALL serve a start page at `/` that identifies Nezra and names the
+question it answers for owners of small fleets, without requiring database
+setup.
 
 #### Scenario: Open the local app
 
@@ -32,9 +33,9 @@ purpose without requiring database setup.
 - **WHEN** a developer runs `pnpm dev` and opens `/` at the reported local
   address in a browser
 - **THEN** the page responds with HTTP 200
-- **AND** the visitor sees a level-one heading named "Nezra"
-- **AND** a short explanation tells small fleet owners that Nezra helps them
-  plan electric vehicle charging
+- **AND** the visitor sees the Nezra wordmark
+- **AND** the visitor sees a level-one heading "Ist Ihre Flotte am nächsten Tag
+  startklar?"
 
 ### Requirement: Independent quality checks
 
@@ -49,8 +50,8 @@ status on failure, without requiring a development server.
 - **WHEN** a developer runs `pnpm lint`, `pnpm typecheck` and `pnpm test`
   individually
 - **THEN** each command finishes with status zero
-- **AND** the test run reports a passing test for the start page heading and
-  explanation
+- **AND** the test run reports a passing test for the start page wordmark and
+  title
 
 #### Scenario: Detect a lint violation
 
@@ -68,7 +69,7 @@ status on failure, without requiring a development server.
 
 #### Scenario: Detect a start page regression
 
-- **GIVEN** the start page no longer renders the required heading or explanation
+- **GIVEN** the start page no longer renders the required wordmark or title
 - **WHEN** a developer runs `pnpm test`
 - **THEN** the start page test fails and the command exits with a nonzero status
 
@@ -82,8 +83,8 @@ font hosts.
 
 - **GIVEN** a successful installation
 - **WHEN** a visitor opens `/`
-- **THEN** the subheading's computed font is Bricolage Grotesque
-- **AND** the explanation's computed font is Lato
+- **THEN** the title's computed font is Bricolage Grotesque
+- **AND** the computed font of the text below the header is Lato
 
 #### Scenario: Fonts without external hosts
 
@@ -94,14 +95,22 @@ font hosts.
 
 ### Requirement: Nezra base color
 
-The app SHALL define the teal `#2E6B70` once as its named base color, and
-headings MUST use it as their text color.
+The app SHALL define the teal `#2E6B70` once as its named base color. Headings
+MUST use it as their text color, and primary controls MUST use it as their main
+color.
 
 #### Scenario: Teal headings
 
 - **GIVEN** a successful installation
 - **WHEN** a visitor opens `/`
-- **THEN** the subheading's computed text color is `rgb(46, 107, 112)`
+- **THEN** the title's computed text color is `rgb(46, 107, 112)`
+
+#### Scenario: Teal controls
+
+- **GIVEN** a successful installation
+- **WHEN** a visitor opens `/`
+- **THEN** the computed background color of the current language in the switch is
+  `rgb(46, 107, 112)`
 
 #### Scenario: One definition of the base color
 
@@ -109,27 +118,6 @@ headings MUST use it as their text color.
 - **WHEN** a developer searches them for `#2E6B70`, ignoring case
 - **THEN** the color is declared exactly once, as a named custom property
 - **AND** the heading rule refers to that property
-
-### Requirement: Nezra wordmark heading
-
-The start page's level-one heading SHALL show the Nezra wordmark image with the
-text alternative "Nezra", followed by a visible subheading "Plan charging for
-your small fleet".
-
-#### Scenario: Wordmark as the heading
-
-- **GIVEN** a successful installation
-- **WHEN** a visitor opens `/`
-- **THEN** the level-one heading displays the Nezra wordmark image
-- **AND** the heading's accessible name is "Nezra"
-- **AND** a level-two heading "Plan charging for your small fleet" follows it
-
-#### Scenario: Detect a missing wordmark
-
-- **GIVEN** the start page heading no longer contains the wordmark image or its
-  text alternative
-- **WHEN** a developer runs `pnpm test`
-- **THEN** a start page test fails and the command exits with a nonzero status
 
 ### Requirement: Site icons
 
@@ -200,3 +188,31 @@ generated skill files are not part of the project's Markdown.
   `.agents/skills/` and `.claude/`
 - **WHEN** a developer runs `pnpm lint:md`
 - **THEN** the command does not report these files
+
+### Requirement: Page header
+
+The start page SHALL begin with a header that shows the Nezra wordmark image
+with the text alternative "Nezra", the page title as the only level-one heading,
+and the language switch. The title is "Ist Ihre Flotte am nächsten Tag
+startklar?" in German and "Is your fleet ready to roll tomorrow?" in English.
+
+#### Scenario: Header in German
+
+- **GIVEN** a successful installation
+- **WHEN** a visitor opens `/` for the first time
+- **THEN** the header shows the Nezra wordmark with the text alternative "Nezra"
+- **AND** the level-one heading is "Ist Ihre Flotte am nächsten Tag startklar?"
+- **AND** the header offers the languages "DE" and "EN"
+
+#### Scenario: Title in English
+
+- **GIVEN** the start page is in German
+- **WHEN** the visitor switches to English
+- **THEN** the level-one heading is "Is your fleet ready to roll tomorrow?"
+
+#### Scenario: Detect a missing wordmark
+
+- **GIVEN** the header no longer contains the wordmark image or its text
+  alternative
+- **WHEN** a developer runs `pnpm test`
+- **THEN** a start page test fails and the command exits with a nonzero status

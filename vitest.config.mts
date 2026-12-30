@@ -1,6 +1,7 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   test: {
     environment: "jsdom",
     // .claude/worktrees holds checkouts of other branches.

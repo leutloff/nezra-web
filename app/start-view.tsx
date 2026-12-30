@@ -1,40 +1,39 @@
-import Image from "next/image";
+"use client";
 
 import type { Industry } from "../lib/backend/industries";
+import { Header } from "./header";
+import { useLanguage } from "./language-provider";
 
 /** `industries` is `null` when they could not be loaded. */
 export function StartView({ industries }: { industries: Industry[] | null }) {
+  const { language, t } = useLanguage();
+
   return (
-    <main>
-      <h1>
-        <Image
-          src="/icon/nezra-logo-wordmark.svg"
-          alt="Nezra"
-          width={1517}
-          height={560}
-          preload
-          style={{ width: "15rem", height: "auto" }}
-        />
-      </h1>
-      <h2>Plan charging for your small fleet</h2>
-      <p>
-        Nezra helps owners of small vehicle fleets plan electric vehicle
-        charging and make a sound investment.
-      </p>
-      <section aria-labelledby="industries-heading">
-        <h2 id="industries-heading">Industries</h2>
-        {industries === null ? (
-          <p>The industries could not be loaded. Please try again later.</p>
-        ) : industries.length === 0 ? (
-          <p>No industries available yet.</p>
-        ) : (
-          <ol>
-            {industries.map((industry) => (
-              <li key={industry.id}>{industry.nameEn}</li>
-            ))}
-          </ol>
-        )}
-      </section>
-    </main>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-3">
+      <Header />
+      <main>
+        <section
+          aria-labelledby="industries-heading"
+          className="flex flex-col gap-2"
+        >
+          <h2 id="industries-heading" className="text-lg font-semibold">
+            {t.industries.heading}
+          </h2>
+          {industries === null ? (
+            <p>{t.industries.notAvailable}</p>
+          ) : industries.length === 0 ? (
+            <p>{t.industries.empty}</p>
+          ) : (
+            <ol className="list-decimal pl-6">
+              {industries.map((industry) => (
+                <li key={industry.id}>
+                  {language === "de" ? industry.nameDe : industry.nameEn}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }
