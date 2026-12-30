@@ -43,10 +43,10 @@ shadcn components needs access to `ui.shadcn.com`.
 
 ## 4. Completion gate
 
-- [ ] 4.1 In a fresh clone, run `pnpm install --frozen-lockfile`, `pnpm lint`,
+- [x] 4.1 In a fresh clone, run `pnpm install --frozen-lockfile`, `pnpm lint`,
   `pnpm typecheck`, `pnpm test` and `pnpm exec next build`. Verify that all exit
   with status zero.
-- [ ] 4.2 Open `/` in a browser, without a backend and with the local Supabase.
+- [x] 4.2 Open `/` in a browser, without a backend and with the local Supabase.
   Verify the computed colors and fonts from the spec, that every request goes to
   the app's own origin, that Tab and Enter operate the switch, and that a
   refresh keeps English from the first byte of the HTML. Compare the header with
