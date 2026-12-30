@@ -29,6 +29,10 @@ Guide users towards a well designed charging solution for their small fleet.
   Supabase.
 - Schema changes are migrations in `supabase/migrations/`. Access Supabase only
   through `lib/backend/`.
+- Interface texts live in `lib/i18n/`, one file per language. Never write them
+  into a component; read them with `useLanguage()`.
+- UI components are Tailwind CSS and shadcn/ui, in `components/ui/`. Colors and
+  fonts are set in `app/globals.css`. See [README.md](README.md#interface).
 - A slice is done when lint, typecheck, and tests all pass. Drive them from
   `package.json` scripts; add those scripts if they are missing. If it touches
   `lib/backend/` or `supabase/`, `pnpm test:db` must pass too.

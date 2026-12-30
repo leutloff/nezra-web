@@ -37,7 +37,7 @@ shadcn components needs access to `ui.shadcn.com`.
   [industries](specs/industry-profile/spec.md) in both languages: list, no
   industry, and not available. Verify that `pnpm test` passes and that
   `git grep -n "Plan charging for your small fleet" -- app` finds nothing.
-- [ ] 3.2 Add to `AGENTS.md` where translations and UI components live, and to
+- [x] 3.2 Add to `AGENTS.md` where translations and UI components live, and to
   `README.md` how to add a text and a shadcn component. Verify by following the
   steps once, and that `pnpm lint:md` passes.
 
