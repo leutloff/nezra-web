@@ -4,6 +4,7 @@ import type { VehicleClassId } from "../../quick-check/constants";
 import type { QuickCheckReason, QuickCheckResult } from "../../quick-check/run-quick-check";
 import type { Tour } from "../../quick-check/validate-input";
 import type { Database, Tables } from "./database.types";
+import { toTours } from "./tours";
 
 /** What the app stores: the inputs and the result calculated from them. */
 export interface QuickCheckValues {
@@ -126,15 +127,11 @@ function toColumns(values: QuickCheckValues) {
 }
 
 function fromRow(row: Tables<"quick_checks">): StoredQuickCheck {
-  const tours = [toTour(row.tour_start, row.tour_end)];
-  if (row.second_tour_start !== null && row.second_tour_end !== null) {
-    tours.push(toTour(row.second_tour_start, row.second_tour_end));
-  }
   return {
     id: row.id,
     ownerId: row.owner_id,
     industryId: row.industry_id,
-    tours,
+    tours: toTours(row),
     kmPerDay: row.km_per_day,
     workDays: row.work_days,
     vehicleCount: row.vehicle_count,
@@ -148,9 +145,4 @@ function fromRow(row: Tables<"quick_checks">): StoredQuickCheck {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
-}
-
-/** The database returns `06:00:00`, the calculation accepts only `06:00`. */
-function toTour(start: string, end: string): Tour {
-  return { start: start.slice(0, 5), end: end.slice(0, 5) };
 }

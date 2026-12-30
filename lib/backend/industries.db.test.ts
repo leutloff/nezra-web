@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, afterEach, beforeAll, describe, expect, inject, test, vi } from "vitest";
 
+import { quickCheckConstants } from "../quick-check/constants";
+import { validateInput } from "../quick-check/validate-input";
 import { listIndustries } from "./industries";
 import type { Database, TablesInsert, TablesUpdate } from "./supabase/database.types";
 
@@ -329,20 +331,67 @@ describe("an admin", () => {
   });
 });
 
-test("listIndustries returns the four industries in order", async () => {
+test("listIndustries returns the four industries in order with valid preset values", async () => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", url);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", publishableKey);
 
   const industries = await listIndustries();
   vi.unstubAllEnvs();
 
-  expect(industries).toEqual(
-    initial.map(({ id, name_de, name_en }) => ({ id, nameDe: name_de, nameEn: name_en })),
-  );
-  expect(industries?.map(({ nameEn }) => nameEn)).toEqual([
-    "Care service",
-    "Bakery",
-    "Butcher",
-    "Craft trades",
+  expect(industries).toEqual([
+    {
+      id: initial[0].id,
+      nameDe: "Pflegedienst",
+      nameEn: "Care service",
+      tours: [
+        { start: "06:00", end: "10:00" },
+        { start: "16:00", end: "20:00" },
+      ],
+      kmPerDay: 80,
+      workDays: [1, 2, 3, 4, 5, 6, 7],
+      vehicleCount: 5,
+      vehicleClassId: "small-car",
+    },
+    {
+      id: initial[1].id,
+      nameDe: "Bäckerei",
+      nameEn: "Bakery",
+      tours: [{ start: "04:00", end: "12:00" }],
+      kmPerDay: 120,
+      workDays: [1, 2, 3, 4, 5, 6],
+      vehicleCount: 3,
+      vehicleClassId: "compact-van",
+    },
+    {
+      id: initial[2].id,
+      nameDe: "Metzgerei",
+      nameEn: "Butcher",
+      tours: [{ start: "06:00", end: "14:00" }],
+      kmPerDay: 100,
+      workDays: [1, 2, 3, 4, 5, 6],
+      vehicleCount: 2,
+      vehicleClassId: "refrigerated-van",
+    },
+    {
+      id: initial[3].id,
+      nameDe: "Handwerk",
+      nameEn: "Craft trades",
+      tours: [{ start: "07:00", end: "17:00" }],
+      kmPerDay: 60,
+      workDays: [1, 2, 3, 4, 5],
+      vehicleCount: 6,
+      vehicleClassId: "large-van",
+    },
   ]);
+  for (const industry of industries ?? []) {
+    const vehicleClass = quickCheckConstants.vehicleClasses.find(
+      ({ id }) => id === industry.vehicleClassId,
+    );
+    const validation = validateInput({
+      ...industry,
+      workDaysPerWeek: industry.workDays.length,
+      consumptionKwhPer100Km: vehicleClass?.consumptionKwhPer100Km,
+    });
+    expect(validation).toMatchObject({ ok: true });
+  }
 });
