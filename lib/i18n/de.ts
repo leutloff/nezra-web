@@ -1,4 +1,5 @@
 import type { ErrorTexts } from "./error-texts";
+import type { ReasonTexts } from "./result-texts";
 
 const errors: ErrorTexts = {
   NOT_A_NUMBER:
@@ -15,6 +16,15 @@ const errors: ErrorTexts = {
   INVALID_TIME: "Bitte geben Sie eine Uhrzeit in 5-Minuten-Schritten ein.",
   INVALID_WINDOW: "Beginn und Ende müssen sich unterscheiden.",
   OVERLAPPING_TOURS: "Zwischen den Touren muss jeweils eine Pause liegen.",
+};
+
+const reasons: ReasonTexts = {
+  NO_CAPACITY_LEFT: () =>
+    "Das Gebäude braucht bereits die gesamte Leistung des Netzanschlusses. Zum Laden bleibt nichts übrig.",
+  VEHICLE_WINDOW_TOO_SHORT: ({ chargingTime, chargingWindow }) =>
+    `Das Ladefenster ist zu kurz: Jedes Fahrzeug braucht ${chargingTime} zum Laden, hat aber nur ${chargingWindow} Zeit.`,
+  GRID_LIMIT_EXCEEDED: ({ gridLimit }) =>
+    `Die Gesamtleistung muss unter dem Limit von ${gridLimit} am Netzanschluss bleiben.`,
 };
 
 export const de = {
@@ -67,6 +77,22 @@ export const de = {
     adjusted: "angepasst",
     reset: "Auf Klassenwert zurücksetzen",
     replaced: (previous: string) => `Auf Klassenwert gesetzt, vorher ${previous}`,
+  },
+  result: {
+    heading: "Ergebnis",
+    badges: { GO: "GO", NO_GO: "NO-GO", NONE: "Kein Ergebnis" },
+    sentences: {
+      GO: "Die Fahrzeuge können in der verfügbaren Zeit im Depot geladen werden.",
+      NO_GO: "Die Fahrzeuge können so nicht im Depot geladen werden.",
+      NONE: "Das Ergebnis erscheint, sobald alle Eingaben vollständig und gültig sind.",
+    },
+    reasons,
+    gridPower: "Leistung am Netzanschluss",
+    powerOfLimit: (power: string, limit: string) => `${power} von ${limit}`,
+    totalPower: "Gesamtleistung",
+    chargingWindow: "Ladefenster",
+    chargingTime: "Ladezeit pro Fahrzeug",
+    weeklyEnergy: "Energie pro Woche",
   },
   errors,
 };

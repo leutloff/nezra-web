@@ -39,7 +39,7 @@ export type QuickCheckOutcome =
 const DAYS_PER_WEEK = 7;
 
 /** Keeps floating-point errors from changing the decision at an exact limit. */
-const TOLERANCE = 1e-9;
+export const TOLERANCE = 1e-9;
 
 /** Validates `input` and decides whether the fleet can charge within the grid limit. */
 export function runQuickCheck(

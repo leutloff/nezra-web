@@ -32,7 +32,8 @@ and English.
   notice names the previous value.
 - **Result** (NZR-22): GO or NO-GO with every reason, power against the 44 kW
   limit, total power, charging window, charging time per vehicle, energy per
-  week
+  week. While an input is missing or invalid, there is no result: a dash stands
+  in place of each value.
 - **Assumptions** (NZR-23): Every constant with unit and source, and the
   calculation steps with the current values
 - **Saved check** (NZR-24): Loading, saving and error states, delete and start
@@ -94,6 +95,10 @@ texts come from one translation file per language.
 - The number of weekdays affects the weekly energy and the total power, and
   through it the decision.
 - The result updates live. There is no Calculate button.
+- Charging window and charging time are shown in hours and minutes, such as
+  2 h 40 min.
+- The rounding never contradicts the decision: a power below the limit is never
+  shown as 44.0 kW, and the charging time is rounded up to the next full minute.
 - A check is saved shortly after the inputs stop changing.
 - Visitors do not register.
 - Only an admin adds or changes industries, in the Supabase dashboard.
