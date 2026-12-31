@@ -42,7 +42,7 @@ export function fromIndustry(preset: IndustryPreset): FormValues {
   };
 }
 
-/** The input of `validateInput`, which reports what is missing or invalid. */
+/** The input of `runQuickCheck`, which reports what is missing or invalid. */
 export function toQuickCheckInput(values: FormValues) {
   return {
     tours: values.tours,

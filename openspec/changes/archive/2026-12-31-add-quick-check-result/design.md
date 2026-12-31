@@ -72,7 +72,9 @@ how to turn a NO-GO into a GO, and showing a result from storage.
    prototype, would be wrong, because nothing progresses. The scale ends at
    125 % of the limit, which puts the marker at 80 % as in the prototype.
 7. **Colors come from the foundation.** GO uses `--primary`, NO-GO and a bar at
-   or above the limit use `--destructive`, and no result uses the muted colors.
+   or above the limit use `--destructive`, and no result uses the muted
+   background. Its text is darker than `--muted-foreground`, which has a contrast
+   of less than 4.5:1 there.
    The bar follows the reason `GRID_LIMIT_EXCEEDED` and not the decision: a red
    bar at 16.5 of 44 kW would point to the wrong cause. The gradients, the red
    `#C0392B` and the amber level of the prototype are left out, because

@@ -48,6 +48,29 @@ export const en: Messages = {
     reset: "Reset to class value",
     replaced: (previous) => `Set to class value, previously ${previous}`,
   },
+  result: {
+    heading: "Result",
+    badges: { GO: "GO", NO_GO: "NO-GO", NONE: "No result" },
+    sentences: {
+      GO: "The vehicles can be charged at the depot in the available time.",
+      NO_GO: "The vehicles cannot be charged at the depot this way.",
+      NONE: "The result appears as soon as all inputs are complete and valid.",
+    },
+    reasons: {
+      NO_CAPACITY_LEFT: () =>
+        "The building already needs all the power of the grid connection. Nothing is left for charging.",
+      VEHICLE_WINDOW_TOO_SHORT: ({ chargingTime, chargingWindow }) =>
+        `The charging window is too short: each vehicle needs ${chargingTime} to charge but has only ${chargingWindow}.`,
+      GRID_LIMIT_EXCEEDED: ({ gridLimit }) =>
+        `The total power must stay below the grid connection limit of ${gridLimit}.`,
+    },
+    gridPower: "Power at the grid connection",
+    powerOfLimit: (power, limit) => `${power} of ${limit}`,
+    totalPower: "Total power",
+    chargingWindow: "Charging window",
+    chargingTime: "Charging time per vehicle",
+    weeklyEnergy: "Energy per week",
+  },
   errors: {
     NOT_A_NUMBER:
       "Please enter a number without a thousands separator and with at most two decimals.",

@@ -4,19 +4,17 @@ import { useReducer, useState } from "react";
 
 import type { Industry } from "../lib/backend/industries";
 import { toQuickCheckInput } from "../lib/quick-check/form-values";
-import {
-  validateInput,
-  type QuickCheckError,
-  type QuickCheckField,
-} from "../lib/quick-check/validate-input";
+import { runQuickCheck } from "../lib/quick-check/run-quick-check";
+import type { QuickCheckError, QuickCheckField } from "../lib/quick-check/validate-input";
 import { IndustryCard } from "./industry-card";
 import { useLanguage } from "./language-provider";
 import { OverwriteWarning } from "./overwrite-warning";
 import { initialState, quickCheckReducer } from "./quick-check-state";
+import { ResultCard } from "./result-card";
 import { TourCard } from "./tour-card";
 import { VehiclesCard } from "./vehicles-card";
 
-/** The inputs of the Quick Check. `industries` is `null` when they could not be loaded. */
+/** The inputs of the Quick Check and their result. `industries` is `null` when they could not be loaded. */
 export function QuickCheck({ industries }: { industries: Industry[] | null }) {
   const { t } = useLanguage();
   const [state, dispatch] = useReducer(quickCheckReducer, industries, initialState);
@@ -28,8 +26,8 @@ export function QuickCheck({ industries }: { industries: Industry[] | null }) {
     dispatch({ type: "industriesLoaded", industries });
   }
 
-  const validation = validateInput(toQuickCheckInput(state.values));
-  const errors = validation.ok ? [] : validation.errors;
+  const outcome = runQuickCheck(toQuickCheckInput(state.values));
+  const errors = outcome.ok ? [] : outcome.errors;
 
   /** The text of the field's error, once the visitor may see it. */
   function errorFor(field: QuickCheckField): string | undefined {
@@ -53,6 +51,9 @@ export function QuickCheck({ industries }: { industries: Industry[] | null }) {
           errorFor={errorFor}
           dispatch={dispatch}
         />
+      </div>
+      <div className="lg:col-span-5">
+        <ResultCard result={outcome.ok ? outcome.result : null} />
       </div>
       <OverwriteWarning
         open={state.pendingIndustry !== null}

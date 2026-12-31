@@ -38,7 +38,8 @@ const km = () => input("Kilometer pro Tag und Fahrzeug");
 const count = () => input("Anzahl");
 const vehicleClass = () => screen.getByLabelText<HTMLSelectElement>("Fahrzeugklasse");
 const consumption = () => input("Verbrauch in kWh/100 km");
-const notice = () => screen.getByRole("status");
+const vehicles = () => screen.getByRole("region", { name: /^(Fahrzeuge|Vehicles)$/ });
+const notice = () => within(vehicles()).getByRole("status");
 const isHighlighted = () => consumption().hasAttribute("data-highlighted");
 
 /** Start and end of the first (0) or second (1) tour. */
