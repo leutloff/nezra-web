@@ -1,58 +1,66 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import type { Industry } from "../lib/backend/industries";
-import { LanguageProvider } from "./language-provider";
-import { StartView } from "./start-view";
+import {
+  clickToRefresh,
+  industries,
+  openStartPage,
+  router,
+  switchToEnglish,
+} from "./testing/open-start-page";
+
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const TEXTS = {
   de: {
     title: "Ist Ihre Flotte am nächsten Tag startklar?",
-    heading: "Branchen",
+    heading: "Branche",
     empty: "Noch keine Branchen vorhanden.",
     notAvailable:
       "Die Branchen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
+    retry: "Erneut versuchen",
+    retrying: "Wird geladen …",
+    km: "Kilometer pro Tag und Fahrzeug",
     names: ["Pflegedienst", "Bäckerei", "Metzgerei", "Handwerk"],
   },
   en: {
     title: "Is your fleet ready to roll tomorrow?",
-    heading: "Industries",
+    heading: "Industry",
     empty: "No industries available yet.",
     notAvailable: "The industries could not be loaded. Please try again later.",
+    retry: "Try again",
+    retrying: "Loading …",
+    km: "Kilometers per day and vehicle",
     names: ["Care service", "Bakery", "Butcher", "Craft trades"],
   },
 };
 
 const languages = ["de", "en"] as const;
 
-// The IDs are not in order: the view must keep the order it receives.
-const industries: Industry[] = [
-  { id: 7, nameDe: "Pflegedienst", nameEn: "Care service" },
-  { id: 3, nameDe: "Bäckerei", nameEn: "Bakery" },
-  { id: 9, nameDe: "Metzgerei", nameEn: "Butcher" },
-  { id: 4, nameDe: "Handwerk", nameEn: "Craft trades" },
-];
-
-/** Opens the page in German, as on a first visit, then switches if needed. */
 function open(value: Industry[] | null, language: "de" | "en" = "de") {
-  render(
-    <LanguageProvider initialLanguage="de">
-      <StartView industries={value} />
-    </LanguageProvider>,
-  );
-  if (language === "en") {
-    fireEvent.click(screen.getByRole("button", { name: /^EN/ }));
-  }
+  const page = openStartPage(value);
+  if (language === "en") switchToEnglish();
+  return page;
 }
+
+const button = (name: string) => screen.getByRole("button", { name });
+const kmPerDay = (language: "de" | "en") =>
+  screen.getByLabelText<HTMLInputElement>(TEXTS[language].km);
+
+function offeredIndustries(language: "de" | "en") {
+  const group = screen.getByRole("group", { name: TEXTS[language].heading });
+  return within(group).getAllByRole("button");
+}
+
+const chosenNames = (language: "de" | "en") =>
+  offeredIndustries(language)
+    .filter((option) => option.getAttribute("aria-pressed") === "true")
+    .map((option) => option.textContent);
 
 afterEach(() => {
   cleanup();
+  router.refresh.mockReset();
   document.cookie = "nezra-language=; Path=/; Max-Age=0";
 });
 
@@ -73,41 +81,109 @@ test.each(languages)("the header shows wordmark, title and switch (%s)", (langua
   expect(header.getByRole("button", { name: /^EN/ })).toBeDefined();
 });
 
-test.each(languages)("lists the names in the given order, without IDs (%s)", (language) => {
+test.each(languages)("offers the industries in the given order, without IDs (%s)", (language) => {
   open(industries, language);
 
-  const { heading, names, empty, notAvailable } = TEXTS[language];
+  const { heading, names, empty, notAvailable, retry } = TEXTS[language];
   expect(screen.getByRole("heading", { level: 2, name: heading })).toBeDefined();
-  const items = within(screen.getByRole("list")).getAllByRole("listitem");
-  expect(items.map((item) => item.textContent)).toEqual(names);
+  expect(offeredIndustries(language).map((option) => option.textContent)).toEqual(names);
   expect(screen.queryByText(empty)).toBeNull();
   expect(screen.queryByText(notAvailable)).toBeNull();
+  expect(screen.queryByRole("button", { name: retry })).toBeNull();
 });
 
-test.each(languages)("says so when no industry is stored (%s)", (language) => {
+test.each(languages)("says so when no industry is stored, without a retry (%s)", (language) => {
   open([], language);
 
-  expect(screen.getByText(TEXTS[language].empty)).toBeDefined();
-  expect(screen.queryByRole("list")).toBeNull();
-  expect(screen.queryByText(TEXTS[language].notAvailable)).toBeNull();
+  const { heading, empty, notAvailable, retry } = TEXTS[language];
+  expect(screen.getByText(empty)).toBeDefined();
+  expect(screen.queryByRole("group", { name: heading })).toBeNull();
+  expect(screen.queryByText(notAvailable)).toBeNull();
+  expect(screen.queryByRole("button", { name: retry })).toBeNull();
+  expect(kmPerDay(language).value).toBe("");
 });
 
 test.each(languages)("says so when the industries could not be loaded (%s)", (language) => {
   open(null, language);
 
-  expect(screen.getByText(TEXTS[language].notAvailable)).toBeDefined();
-  expect(screen.queryByRole("list")).toBeNull();
-  expect(screen.queryByText(TEXTS[language].empty)).toBeNull();
-  expect(
-    screen.getByRole("heading", { level: 1, name: TEXTS[language].title }),
-  ).toBeDefined();
+  const { title, heading, empty, notAvailable, retry } = TEXTS[language];
+  expect(screen.getByText(notAvailable)).toBeDefined();
+  expect(button(retry)).toBeDefined();
+  expect(screen.queryByRole("group", { name: heading })).toBeNull();
+  expect(screen.queryByText(empty)).toBeNull();
+  expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
 });
 
 test.each([[industries], [[]], [null]])("offers no form to add an industry", (value) => {
   open(value);
 
-  expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.queryByRole("form")).toBeNull();
-  // Only the language switch has buttons.
-  expect(screen.getAllByRole("button")).toHaveLength(2);
+  expect(screen.queryByLabelText(/Name/)).toBeNull();
+});
+
+describe.each(languages)("trying to load the industries again (%s)", (language) => {
+  const { names, notAvailable, retry, retrying } = TEXTS[language];
+
+  test("shows that it is loading and cannot be started twice", async () => {
+    const { answer } = open(null, language);
+
+    await clickToRefresh(retry);
+    fireEvent.click(button(retrying));
+
+    expect(button(retrying).getAttribute("aria-disabled")).toBe("true");
+    expect(router.refresh).toHaveBeenCalledOnce();
+    expect(kmPerDay(language)).toBeDefined();
+
+    await answer(industries);
+    expect(screen.queryByRole("button", { name: retrying })).toBeNull();
+  });
+
+  test("chooses the first industry in an untouched form", async () => {
+    const { answer } = open(null, language);
+
+    await clickToRefresh(retry);
+    await answer(industries);
+
+    expect(offeredIndustries(language).map((option) => option.textContent)).toEqual(names);
+    expect(chosenNames(language)).toEqual([names[0]]);
+    expect(kmPerDay(language).value).toBe("80");
+    expect(screen.queryByText(notAvailable)).toBeNull();
+  });
+
+  test("keeps values entered meanwhile and chooses no industry", async () => {
+    const { answer } = open(null, language);
+    fireEvent.change(kmPerDay(language), { target: { value: "90" } });
+
+    await clickToRefresh(retry);
+    await answer(industries);
+
+    expect(offeredIndustries(language)).toHaveLength(4);
+    expect(chosenNames(language)).toEqual([]);
+    expect(kmPerDay(language).value).toBe("90");
+  });
+
+  test("keeps values entered while loading", async () => {
+    const { answer } = open(null, language);
+
+    await clickToRefresh(retry);
+    await act(async () => {
+      fireEvent.change(kmPerDay(language), { target: { value: "90" } });
+    });
+    await answer(industries);
+
+    expect(chosenNames(language)).toEqual([]);
+    expect(kmPerDay(language).value).toBe("90");
+  });
+
+  test("shows message and button again without success", async () => {
+    const { answer } = open(null, language);
+    fireEvent.change(kmPerDay(language), { target: { value: "90" } });
+
+    await clickToRefresh(retry);
+    await answer(null);
+
+    expect(screen.getByText(notAvailable)).toBeDefined();
+    expect(button(retry).getAttribute("aria-disabled")).not.toBe("true");
+    expect(kmPerDay(language).value).toBe("90");
+  });
 });

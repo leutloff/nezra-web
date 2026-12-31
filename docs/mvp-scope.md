@@ -21,12 +21,15 @@ and English.
 
 - **Language** (NZR-20): Switch between German and English. German is the
   default. Switching keeps all inputs and the result.
-- **Industry** (NZR-20): Choice of the stored industries. Choosing one fills all
-  inputs. A warning appears before edited values are overwritten.
-- **Tour** (NZR-20): Start and end for one or two tours per day, kilometers per
-  day, weekdays
+- **Industry** (NZR-20): Choice of the stored industries. The first one is
+  chosen when the page opens. Choosing one fills all inputs. A warning appears
+  before edited values are overwritten. Without industries, the visitor can fill
+  in the form by hand.
+- **Tour** (NZR-20): Start and end of the tour, kilometers per day, weekdays. A
+  second tour per day can be added and removed.
 - **Vehicles** (NZR-20): Number, vehicle class, consumption with a reset to the
-  class value
+  class value. When a new vehicle class replaces an adjusted consumption, a
+  notice names the previous value.
 - **Result** (NZR-22): GO or NO-GO with every reason, power against the 44 kW
   limit, total power, charging window, charging time per vehicle, energy per
   week

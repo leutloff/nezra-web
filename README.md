@@ -87,10 +87,11 @@ pnpm exec openspec validate --all --strict
 ## Supabase
 
 Shared data such as the industries is stored in
-[Supabase](https://supabase.com/docs). The start page needs it to show the
-industries. Without it, the page still opens and says that the industries could
-not be loaded; the terminal that runs `pnpm dev` states the cause. The quality
-checks above work without it.
+[Supabase](https://supabase.com/docs). The start page needs it to offer the
+industries, which fill the form with typical values. Without it, the page still
+opens, says that the industries could not be loaded and shows an empty form; the
+terminal that runs `pnpm dev` states the cause. The quality checks above work
+without it.
 
 ### Local stack
 
@@ -110,8 +111,8 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open <http://localhost:3000>. It lists the four industries that the migrations
-add.
+Open <http://localhost:3000>. It offers the four industries that the migrations
+add, and the first one fills the form.
 
 To check only the connection, open <http://localhost:3000/api/health>. It shows
 `{"status":"ok"}` when the app reaches the database. Otherwise it shows
