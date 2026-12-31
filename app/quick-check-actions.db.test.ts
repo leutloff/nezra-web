@@ -188,7 +188,7 @@ describe("a stored check", () => {
       reasons: [],
       constantsVersion: quickCheckConstants.version,
     });
-    expect(check.totalPowerKw).toBeCloseTo(9.71, 2);
+    expect(check.totalPowerKw).toBeCloseTo(7.39, 2);
     expect(await latest()).toEqual(check);
   });
 
@@ -207,11 +207,11 @@ describe("a stored check", () => {
   });
 
   test.each([
-    ["a GO", () => bakery],
-    ["a NO-GO", () => ({ ...bakery, vehicleCount: 30 })],
-    ["two tours", () => careService],
-  ])("with %s holds the calculated result", async (_case, inputs) => {
-    const outcome = runQuickCheck({ ...inputs(), workDaysPerWeek: 5 });
+    ["a GO", 5, () => bakery],
+    ["a NO-GO", 5, () => ({ ...bakery, vehicleCount: 30 })],
+    ["two tours", 7, () => careService],
+  ])("with %s holds the calculated result", async (_case, workDaysPerWeek, inputs) => {
+    const outcome = runQuickCheck({ ...inputs(), workDaysPerWeek });
     if (!outcome.ok) throw new Error("The inputs are invalid.");
 
     const check = await saved(inputs());
@@ -267,7 +267,7 @@ describe("a stored check", () => {
       quickCheck: {
         decision: "GO",
         reasons: [],
-        totalPowerKw: expect.closeTo(9.71, 2),
+        totalPowerKw: expect.closeTo(7.39, 2),
         constantsVersion: quickCheckConstants.version,
       },
     });

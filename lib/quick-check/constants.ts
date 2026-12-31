@@ -23,9 +23,9 @@ export interface QuickCheckConstants {
   vehicleClasses: readonly VehicleClass[];
 }
 
-/** Change `version` whenever a value that affects a result changes. */
+/** Change `version` whenever a value that affects a result or the formula changes. */
 export const quickCheckConstants: QuickCheckConstants = {
-  version: "1.0.0",
+  version: "2.0.0",
   gridLimitKw: { value: 44, unit: "kW", source: "Product requirement" },
   maxChargingPowerPerVehicleKw: { value: 11, unit: "kW", source: "Product requirement" },
   baseLoadKw: { value: 4, unit: "kW", source: "Product requirement" },

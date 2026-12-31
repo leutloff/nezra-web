@@ -18,7 +18,10 @@ export interface QuickCheckResult {
   decision: "GO" | "NO_GO";
   /** Every failed rule, empty for `GO`. */
   reasons: QuickCheckReason[];
+  /** Of one work day. */
   chargingWindowHours: number;
+  /** Of a whole week, including days without tours. */
+  weeklyChargingWindowHours: number;
   energyPerVehicleKwh: number;
   gridEnergyPerVehicleKwh: number;
   chargingHoursPerVehicle: number;
@@ -32,6 +35,8 @@ export interface QuickCheckResult {
 export type QuickCheckOutcome =
   | { ok: true; input: QuickCheckInput; result: QuickCheckResult }
   | { ok: false; errors: QuickCheckError[] };
+
+const DAYS_PER_WEEK = 7;
 
 /** Keeps floating-point errors from changing the decision at an exact limit. */
 const TOLERANCE = 1e-9;
@@ -50,16 +55,19 @@ function calculate(input: QuickCheckInput, constants: QuickCheckConstants): Quic
   const gridLimitKw = constants.gridLimitKw.value;
   const baseLoadKw = constants.baseLoadKw.value;
 
-  const chargingWindowHours = calculateChargingWindowHours(input.tours);
+  const tourMinutes = tourMinutesPerDay(input.tours);
+  const chargingWindowHours = (MINUTES_PER_DAY - tourMinutes) / 60;
+  const weeklyChargingWindowHours =
+    (DAYS_PER_WEEK * MINUTES_PER_DAY - input.workDaysPerWeek * tourMinutes) / 60;
   const energyPerVehicleKwh = (input.kmPerDay * input.consumptionKwhPer100Km) / 100;
   const gridEnergyPerVehicleKwh = energyPerVehicleKwh / constants.chargingEfficiency.value;
   const chargingHoursPerVehicle =
     gridEnergyPerVehicleKwh / constants.maxChargingPowerPerVehicleKw.value;
 
-  const fleetEnergyPerDayKwh = input.vehicleCount * gridEnergyPerVehicleKwh;
+  const weeklyEnergyKwh = input.vehicleCount * gridEnergyPerVehicleKwh * input.workDaysPerWeek;
   const availableChargingPowerKw = gridLimitKw - baseLoadKw;
-  // Load management spreads the charging over the whole window.
-  const requiredFleetPowerKw = fleetEnergyPerDayKwh / chargingWindowHours;
+  // Load management spreads the charging over all hours of the week outside the tours.
+  const requiredFleetPowerKw = weeklyEnergyKwh / weeklyChargingWindowHours;
   const totalPowerKw = baseLoadKw + requiredFleetPowerKw;
 
   const reasons: QuickCheckReason[] = [];
@@ -73,19 +81,19 @@ function calculate(input: QuickCheckInput, constants: QuickCheckConstants): Quic
     decision: reasons.length === 0 ? "GO" : "NO_GO",
     reasons,
     chargingWindowHours,
+    weeklyChargingWindowHours,
     energyPerVehicleKwh,
     gridEnergyPerVehicleKwh,
     chargingHoursPerVehicle,
     availableChargingPowerKw,
     requiredFleetPowerKw,
     totalPowerKw,
-    weeklyEnergyKwh: fleetEnergyPerDayKwh * input.workDaysPerWeek,
+    weeklyEnergyKwh,
     constantsVersion: constants.version,
   };
 }
 
-/** The 24 hours of a day minus the duration of all tours. */
-function calculateChargingWindowHours(tours: Tour[]): number {
-  const tourMinutes = tours.reduce((sum, { start, end }) => sum + minutesBetween(start, end), 0);
-  return (MINUTES_PER_DAY - tourMinutes) / 60;
+/** The duration of all tours of a work day. */
+function tourMinutesPerDay(tours: Tour[]): number {
+  return tours.reduce((sum, { start, end }) => sum + minutesBetween(start, end), 0);
 }
