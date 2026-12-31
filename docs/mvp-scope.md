@@ -25,6 +25,8 @@ and English.
   chosen when the page opens. Choosing one fills all inputs. A warning appears
   before edited values are overwritten. Without industries, the visitor can fill
   in the form by hand.
+- **Errors** (NZR-23): A field with an error has a red frame. An error never
+  opens a dialog.
 - **Tour** (NZR-20): Start and end of the tour, kilometers per day, weekdays. A
   second tour per day can be added and removed.
 - **Vehicles** (NZR-20): Number, vehicle class, consumption with a reset to the
@@ -34,8 +36,11 @@ and English.
   limit, total power, charging window, charging time per vehicle, energy per
   week. While an input is missing or invalid, there is no result: a dash stands
   in place of each value.
-- **Assumptions** (NZR-23): Every constant with unit and source, and the
-  calculation steps with the current values
+- **Assumptions** (NZR-23): Opens from the result. Every constant with unit and
+  source, the calculation steps with the current values, and the rules for GO.
+  An adjusted consumption is named as the visitor's own value. While an input is
+  missing or invalid, a dash stands in place of each value that depends on the
+  inputs.
 - **Saved check** (NZR-24): Loading, saving and error states, delete and start
   again, short privacy notice
 

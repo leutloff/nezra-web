@@ -6,6 +6,7 @@ import type { Industry } from "../lib/backend/industries";
 import { toQuickCheckInput } from "../lib/quick-check/form-values";
 import { runQuickCheck } from "../lib/quick-check/run-quick-check";
 import type { QuickCheckError, QuickCheckField } from "../lib/quick-check/validate-input";
+import { AssumptionsDialog } from "./assumptions-dialog";
 import { IndustryCard } from "./industry-card";
 import { useLanguage } from "./language-provider";
 import { OverwriteWarning } from "./overwrite-warning";
@@ -53,7 +54,9 @@ export function QuickCheck({ industries }: { industries: Industry[] | null }) {
         />
       </div>
       <div className="lg:col-span-5">
-        <ResultCard result={outcome.ok ? outcome.result : null} />
+        <ResultCard result={outcome.ok ? outcome.result : null}>
+          <AssumptionsDialog outcome={outcome} />
+        </ResultCard>
       </div>
       <OverwriteWarning
         open={state.pendingIndustry !== null}

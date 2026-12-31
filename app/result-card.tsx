@@ -1,28 +1,27 @@
 "use client";
 
-import { CircleCheckIcon, CircleDashedIcon, CircleXIcon } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 import type { QuickCheckResult } from "../lib/quick-check/run-quick-check";
 import { toResultView, type ResultView } from "../lib/quick-check/result-view";
+import { DecisionBadge } from "./decision-badge";
 import { useLanguage } from "./language-provider";
 
-const BADGES = {
-  GO: { Icon: CircleCheckIcon, colors: "bg-primary text-primary-foreground" },
-  NO_GO: { Icon: CircleXIcon, colors: "bg-destructive text-white" },
-  NONE: { Icon: CircleDashedIcon, colors: "bg-muted text-foreground/70" },
-};
-
 /** The answer of the Quick Check. `result` is `null` while an input is missing or invalid. */
-export function ResultCard({ result }: { result: QuickCheckResult | null }) {
+export function ResultCard({
+  result,
+  children,
+}: {
+  result: QuickCheckResult | null;
+  /** Stands below the values. */
+  children?: ReactNode;
+}) {
   const { language, t } = useLanguage();
   const headingId = useId();
   const view = toResultView(result, language);
   const decision = result?.decision ?? "NONE";
-  const { Icon, colors } = BADGES[decision];
 
   return (
     <Card size="sm" role="region" aria-labelledby={headingId}>
@@ -33,10 +32,10 @@ export function ResultCard({ result }: { result: QuickCheckResult | null }) {
         <div className="flex flex-col items-center gap-2 text-center">
           {/* Always present and without the values, so that only a new decision is announced. */}
           <p role="status">
-            <Badge className={`h-auto gap-2 px-5 py-2 text-3xl font-bold [&>svg]:size-8! ${colors}`}>
-              <Icon aria-hidden="true" />
-              {t.result.badges[decision]}
-            </Badge>
+            <DecisionBadge
+              decision={decision}
+              className="gap-2 px-5 py-2 text-3xl [&>svg]:size-8!"
+            />
           </p>
           <p>{t.result.sentences[decision]}</p>
         </div>
@@ -54,6 +53,7 @@ export function ResultCard({ result }: { result: QuickCheckResult | null }) {
           <Value label={t.result.chargingTime} value={view.chargingTime} />
           <Value label={t.result.weeklyEnergy} value={view.weeklyEnergy} />
         </dl>
+        {children}
       </CardContent>
     </Card>
   );

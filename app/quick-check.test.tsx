@@ -514,6 +514,56 @@ describe("errors", () => {
   });
 });
 
+describe("the red frame", () => {
+  /** The labels of all fields and groups with a red frame. */
+  function framed() {
+    const fields = Array.from(
+      document.querySelectorAll<HTMLInputElement>("input, select"),
+    ).filter((field) => field.getAttribute("aria-invalid") === "true");
+    for (const field of fields) expect(field.className).toContain("aria-invalid:border-destructive");
+    const weekdays = document.querySelector('[data-slot="weekdays"]')!;
+    return [...fields, ...(weekdays.classList.contains("outline-destructive") ? [weekdays] : [])];
+  }
+  const weekdays = () => button("Montag").parentElement;
+
+  test("marks only the field with the error, without a dialog or a moved focus", () => {
+    openStartPage([bakery]);
+    type(count(), "51");
+    expect(framed()).toEqual([]);
+    act(() => count().focus());
+    act(() => km().focus());
+
+    expect(framed()).toEqual([count()]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(document.activeElement).toBe(km());
+
+    type(count(), "50");
+    expect(framed()).toEqual([]);
+  });
+
+  test("marks both times of a wrong tour", () => {
+    openStartPage([careService]);
+
+    typeAndLeave(times(1).end, "16:00");
+
+    expect(framed()).toEqual([times(1).start, times(1).end]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("marks the group of weekdays", () => {
+    openStartPage([{ ...bakery, workDays: [1] }]);
+    expect(framed()).toEqual([]);
+
+    choose("Montag");
+    expect(framed()).toEqual([weekdays()]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    choose("Montag");
+    expect(framed()).toEqual([]);
+  });
+});
+
 describe("the warning before overwriting", () => {
   const dialog = () => screen.queryByRole("alertdialog");
 

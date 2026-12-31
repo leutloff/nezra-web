@@ -1,4 +1,74 @@
+import type { ConstantTexts, RuleTexts, StepTexts } from "./assumptions-texts";
 import type { Messages } from "./de";
+
+const vehicles = (count: number) => `${count}\u00a0${count === 1 ? "vehicle" : "vehicles"}`;
+const days = (count: number) => `${count}\u00a0${count === 1 ? "day" : "days"}`;
+
+const constants: ConstantTexts = {
+  gridLimitKw: "Grid connection limit",
+  maxChargingPowerPerVehicleKw: "Charging power per vehicle",
+  baseLoadKw: "Base load of the building",
+  chargingEfficiency: "Charging efficiency",
+};
+
+const steps: StepTexts = {
+  chargingWindow: {
+    name: "Charging window on a work day",
+    formula: ({ hoursPerDay, tours }) =>
+      [hoursPerDay, ...tours.map((tour) => `${tour.duration} (${tour.start}–${tour.end})`)].join(" − "),
+  },
+  energyPerVehicle: {
+    name: "Energy per vehicle and day",
+    formula: ({ kmPerDay, consumption }) => `${kmPerDay} × ${consumption}`,
+  },
+  gridEnergyPerVehicle: {
+    name: "Energy from the grid per vehicle and day",
+    formula: ({ energyPerVehicle, efficiency }) => `${energyPerVehicle} ÷ ${efficiency}`,
+  },
+  chargingTime: {
+    name: "Charging time per vehicle",
+    formula: ({ gridEnergyPerVehicle, chargingPower }) =>
+      `${gridEnergyPerVehicle} ÷ ${chargingPower}`,
+  },
+  weeklyEnergy: {
+    name: "Energy per week",
+    formula: ({ vehicleCount, gridEnergyPerVehicle, workDays }) =>
+      `${vehicles(vehicleCount)} × ${gridEnergyPerVehicle} × ${days(workDays)}`,
+  },
+  weeklyChargingWindow: {
+    name: "Charging window per week",
+    formula: ({ hoursPerWeek, workDays, tourDuration }) =>
+      `${hoursPerWeek} − ${days(workDays)} × ${tourDuration}`,
+  },
+  availablePower: {
+    name: "Power available for charging",
+    formula: ({ gridLimit, baseLoad }) => `${gridLimit} − ${baseLoad}`,
+  },
+  fleetPower: {
+    name: "Charging power of the fleet",
+    formula: ({ weeklyEnergy, weeklyChargingWindow }) =>
+      `${weeklyEnergy} ÷ ${weeklyChargingWindow}`,
+  },
+  totalPower: {
+    name: "Total power",
+    formula: ({ baseLoad, fleetPower }) => `${baseLoad} + ${fleetPower}`,
+  },
+};
+
+const rules: RuleTexts = {
+  NO_CAPACITY_LEFT: {
+    name: "Power is left for charging",
+    compared: ({ availablePower }) => availablePower,
+  },
+  VEHICLE_WINDOW_TOO_SHORT: {
+    name: "Each vehicle charges within the charging window of a work day",
+    compared: ({ chargingTime, chargingWindow }) => `${chargingTime} of ${chargingWindow}`,
+  },
+  GRID_LIMIT_EXCEEDED: {
+    name: "The grid connection is sufficient for the energy of a whole week",
+    compared: ({ totalPower, gridLimit }) => `${totalPower}, limit ${gridLimit}`,
+  },
+};
 
 export const en: Messages = {
   header: {
@@ -70,6 +140,32 @@ export const en: Messages = {
     chargingWindow: "Charging window",
     chargingTime: "Charging time per vehicle",
     weeklyEnergy: "Energy per week",
+  },
+  assumptions: {
+    title: "Assumptions and calculation",
+    close: "Close",
+    opensNewTab: "opens a new tab",
+    headings: {
+      assumptions: "Assumptions",
+      steps: "Calculation",
+      decision: "Decision",
+      notes: "How we calculate",
+    },
+    constants,
+    consumption: "Consumption",
+    classValue: (vehicleClass) => `Value for ${vehicleClass}.`,
+    ownValue: (vehicleClass, value) => `Your input. Value for ${vehicleClass}: ${value}.`,
+    steps,
+    rounding: "The values are rounded. The calculation uses the exact values.",
+    rules,
+    met: "met",
+    notMet: "not met",
+    noResult: "The values appear as soon as all inputs are complete and valid.",
+    notes: [
+      "All time outside the tours counts as charging time, also the break between two tours and days without tours. If you cannot charge between two tours, enter one long tour.",
+      "The result relies on load management. It spreads the charging of all vehicles over the whole week.",
+      "The Quick Check does not check whether the batteries can store enough energy.",
+    ],
   },
   errors: {
     NOT_A_NUMBER:
