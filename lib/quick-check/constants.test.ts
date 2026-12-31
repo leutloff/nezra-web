@@ -68,7 +68,7 @@ test("values change only together with the version", () => {
       vehicleClasses.map(({ id, consumptionKwhPer100Km }) => [id, consumptionKwhPer100Km]),
     ),
   }).toEqual({
-    version: "1.0.0",
+    version: "2.0.0",
     constants: {
       gridLimitKw: 44,
       maxChargingPowerPerVehicleKw: 11,

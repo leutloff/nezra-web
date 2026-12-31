@@ -79,17 +79,20 @@ texts come from one translation file per language.
 
 - The grid connection limit is 44 kW. Total power must stay below it, so exactly
   44 kW is NO-GO.
+- GO means that the grid connection can deliver the energy of a whole week and
+  that every vehicle can charge within the charging window of a work day.
 - The building's base load is 4 kW.
 - Each vehicle charges with at most 11 kW.
 - Charging efficiency is 90 %. Nothing else is added to the consumption.
-- The charging window is all time outside the tours. With two tours, both breaks
-  count.
-- Load management is always used. It spreads the charging over the whole
-  charging window.
+- The charging window of a work day is all time outside the tours. With two
+  tours, both breaks count.
+- Load management is always used. It spreads the charging over all hours of the
+  week outside the tours. Days without tours count as charging time.
 - Battery capacity plays no role in the decision.
 - The calculation uses the value in the consumption field, which starts at the
   value of the vehicle class.
-- The number of weekdays affects only the weekly energy.
+- The number of weekdays affects the weekly energy and the total power, and
+  through it the decision.
 - The result updates live. There is no Calculate button.
 - A check is saved shortly after the inputs stop changing.
 - Visitors do not register.

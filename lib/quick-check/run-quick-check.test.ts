@@ -25,8 +25,15 @@ function check(
   end: string,
   kmPerDay: number,
   consumptionKwhPer100Km: number,
+  workDaysPerWeek = 7,
 ) {
-  return calculate({ vehicleCount, tours: [{ start, end }], kmPerDay, consumptionKwhPer100Km });
+  return calculate({
+    vehicleCount,
+    tours: [{ start, end }],
+    kmPerDay,
+    consumptionKwhPer100Km,
+    workDaysPerWeek,
+  });
 }
 
 function expectValues(result: QuickCheckResult, values: Partial<Record<keyof QuickCheckResult, number>>) {
@@ -46,6 +53,11 @@ describe("charging window", () => {
     const tours = times.map(([start, end]) => ({ start, end }));
     expect(calculate({ tours }).chargingWindowHours).toBe(hours);
   });
+
+  test("of the week for a tour across midnight before a free day", () => {
+    const tours = [{ start: "22:00", end: "06:00" }];
+    expect(calculate({ tours, workDaysPerWeek: 5 }).weeklyChargingWindowHours).toBe(128);
+  });
 });
 
 describe("energy, charging time and power", () => {
@@ -53,12 +65,13 @@ describe("energy, charging time and power", () => {
     const result = calculate();
     expectValues(result, {
       chargingWindowHours: 16,
+      weeklyChargingWindowHours: 120,
       energyPerVehicleKwh: 26.4,
       gridEnergyPerVehicleKwh: 29.33,
       chargingHoursPerVehicle: 2.67,
       availableChargingPowerKw: 40,
-      requiredFleetPowerKw: 5.5,
-      totalPowerKw: 9.5,
+      requiredFleetPowerKw: 4.4,
+      totalPowerKw: 8.4,
     });
     expect(result).toMatchObject({ decision: "GO", reasons: [] });
   });
@@ -80,6 +93,7 @@ describe("energy, charging time and power", () => {
         { start: "16:00", end: "20:00" },
       ],
       kmPerDay: 80,
+      workDaysPerWeek: 7,
       vehicleClassId: "small-car",
       consumptionKwhPer100Km: 16,
     });
@@ -88,19 +102,26 @@ describe("energy, charging time and power", () => {
   });
 
   test("chargers together exceed the grid limit", () => {
-    const result = check(6, "07:00", "17:00", 60, 26);
-    expectValues(result, { totalPowerKw: 11.43 });
+    const result = check(6, "07:00", "17:00", 60, 26, 5);
+    expectValues(result, { totalPowerKw: 8.41 });
     expect(result.decision).toBe("GO");
   });
 });
 
-test("weekly energy: a different number of work days changes nothing else", () => {
-  const { weeklyEnergyKwh: sixDays, ...withSixDays } = calculate({ workDaysPerWeek: 6 });
-  const { weeklyEnergyKwh: fiveDays, ...withFiveDays } = calculate({ workDaysPerWeek: 5 });
+test("a different number of work days changes the week, not the single vehicle", () => {
+  const sixDays = calculate({ workDaysPerWeek: 6 });
+  const fiveDays = calculate({ workDaysPerWeek: 5 });
 
-  expect(sixDays).toBeCloseTo(528, 2);
-  expect(fiveDays).toBeCloseTo(440, 2);
-  expect(withFiveDays).toEqual(withSixDays);
+  expectValues(sixDays, { weeklyEnergyKwh: 528, totalPowerKw: 8.4 });
+  expectValues(fiveDays, { weeklyEnergyKwh: 440, totalPowerKw: 7.44 });
+  for (const key of [
+    "chargingWindowHours",
+    "energyPerVehicleKwh",
+    "gridEnergyPerVehicleKwh",
+    "chargingHoursPerVehicle",
+  ] as const) {
+    expect(fiveDays[key], key).toBe(sixDays[key]);
+  }
 });
 
 describe("GO or NO-GO decision", () => {
@@ -114,6 +135,16 @@ describe("GO or NO-GO decision", () => {
       totalPowerKw: 55.59,
     });
     expect(result).toMatchObject({ decision: "NO_GO", reasons: ["GRID_LIMIT_EXCEEDED"] });
+  });
+
+  test("free days make the difference", () => {
+    const sevenDays = check(10, "07:00", "17:00", 200, 26, 7);
+    expectValues(sevenDays, { totalPowerKw: 45.27 });
+    expect(sevenDays).toMatchObject({ decision: "NO_GO", reasons: ["GRID_LIMIT_EXCEEDED"] });
+
+    const fiveDays = check(10, "07:00", "17:00", 200, 26, 5);
+    expectValues(fiveDays, { totalPowerKw: 28.48 });
+    expect(fiveDays).toMatchObject({ decision: "GO", reasons: [] });
   });
 
   test("short window (TC3)", () => {
