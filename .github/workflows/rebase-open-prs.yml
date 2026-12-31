@@ -1,0 +1,41 @@
+name: Rebase open PRs
+
+on:
+  push:
+    branches: [main]
+
+# A newer push to main makes a running rebase obsolete.
+concurrency:
+  group: rebase-open-prs
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebase all open PRs targeting main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The token cannot push to forks, so their PRs are left out.
+          prs=$(gh pr list --base main --state open --limit 500 \
+            --json number,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | .number')
+
+          failed=0
+          for pr in $prs; do
+            if output=$(gh pr update-branch "$pr" --rebase 2>&1); then
+              echo "PR #$pr: $output"
+            elif grep -qi conflict <<< "$output"; then
+              echo "::warning::PR #$pr has conflicts, rebase it manually"
+            else
+              echo "::error::Could not rebase PR #$pr: $output"
+              failed=1
+            fi
+          done
+          exit "$failed"

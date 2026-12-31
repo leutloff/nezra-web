@@ -13,6 +13,8 @@ Guide users towards a well designed charging solution for their small fleet.
 - Never merge `main` into a branch. Rebase the branch onto the latest `main`,
   resolve conflicts there, and push with `--force-with-lease`. The only merge
   commit is the one that completes the pull request.
+- After every push to `main`, a GitHub workflow rebases the open pull requests
+  that have no conflicts. Fetch the branch before you continue to work on it.
 - When all tasks of a change are done, archive it in the same pull request. The
   archive commit is always the last commit of the pull request.
 - Mark a Linear issue as done only when its implementation is merged to `main`
