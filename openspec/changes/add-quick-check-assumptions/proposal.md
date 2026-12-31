@@ -10,9 +10,10 @@ their own inputs.
 
 ## Prerequisites
 
-Implementation starts only when `add-quick-check-form` and
-`add-quick-check-result` are implemented and archived. Both are only planned so
-far. This change uses their form state, result card and rounding.
+Implementation starts only when `use-weekly-charging-window`,
+`add-quick-check-form` and `add-quick-check-result` are implemented and
+archived. This change uses their total power, form state, result card and
+rounding.
 
 ## What Changes
 
@@ -26,23 +27,32 @@ far. This change uses their form state, result card and rounding.
 - Show every calculation step with the visitor's current values, and which of
   the three rules for GO are met.
 - State the rules behind the numbers: all time outside the tours counts as
-  charging time, load management is always used, and battery capacity is not
-  checked.
-- Give every source a German text. Sources are in English only today.
+  charging time, also on days without tours, load management is always used, and
+  battery capacity is not checked.
+- Show sources in the chosen language, German or English. They exist in English
+  only today.
+- While an input is invalid, show a dash instead of every number that depends on
+  the inputs. Mark the field with the error in red. No dialog opens because of
+  an error.
 
-### Assumptions to confirm in the review
+### Settled decisions
 
-The issue leaves these points open. The plan assumes:
+The product owner decided on 2026-12-30:
 
-- The source "Product requirement" of three constants says nothing to an owner.
-  It becomes "Vorgabe des Quick Checks, kein Wert Ihres Standorts" / "Set by the
-  Quick Check, not a value of your site". The prototype calls 44 kW a "typischer
-  Gewerbeanschluss ohne Wandlermessung". The plan leaves that out, because no
-  reference supports it.
-- While an input is invalid, the dialog still opens. It shows the four constants
-  and the rules, but neither consumption nor steps.
-- The note that battery capacity is not checked goes beyond the issue. An owner
-  could otherwise read GO as "the range is sufficient".
+- Sources are shown in German and in English.
+- The source "Product requirement" is replaced without naming a reason or a
+  context. The plan uses "Fester Wert" / "Fixed value".
+- Invalid input leads to neutral results with a dash instead of a number, and to
+  a red mark at the field. It never opens a dialog.
+- The rule for GO covers a whole week, including days without tours. A charging
+  window that is too short for a vehicle still leads to NO-GO.
+
+### Assumption to confirm in the review
+
+The note that battery capacity is not checked goes beyond the issue. An owner
+could otherwise read GO as "the range is sufficient". Counting days without
+tours makes it more important, because the batteries then have to store energy
+for more than one day.
 
 Out of scope: changing constants or their values, a page or export to print,
 the yearly energy, and the privacy notice (NZR-24).
@@ -58,11 +68,13 @@ the yearly energy, and the privacy notice (NZR-24).
 
 - `quick-check-calculation`: every source of a constant or vehicle class exists
   in German and English, with its references as separate links
+- `quick-check-form`: a field with an error is marked in red, and an error never
+  opens a dialog
 
 ## Impact
 
 - `lib/quick-check/constants.ts` changes the shape of its sources. No value
-  changes, so the version of the constants stays.
+  changes, so this change keeps the version of the constants.
 - New files: a module in `lib/quick-check/` that prepares the explanation, the
   dialog in `app/`, both with tests, and the shadcn component `dialog`.
 - The result card, its rounding of power, both translation files and

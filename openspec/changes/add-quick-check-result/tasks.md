@@ -5,10 +5,10 @@ needs a running local Supabase.
 
 ## 1. Prerequisites
 
-- [ ] 1.1 Confirm on an up-to-date main that `add-ui-foundation` and
-  `add-quick-check-form` are archived, and stop if one is not. If names or
-  behavior differ from the [design](design.md), update the artifacts before
-  writing code. Verify with
+- [ ] 1.1 Confirm on an up-to-date main that `add-ui-foundation`,
+  `add-quick-check-form` and `use-weekly-charging-window` are archived, and stop
+  if one is not. If names or behavior differ from the [design](design.md),
+  update the artifacts before writing code. Verify with
   `pnpm exec openspec validate add-quick-check-result --strict`.
 
 ## 2. Values and texts

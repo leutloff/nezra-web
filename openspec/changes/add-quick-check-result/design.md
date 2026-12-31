@@ -18,12 +18,17 @@ shapes the approach:
 - `add-ui-foundation` plans `useLanguage()`, typed translation files and the
   shadcn default colors, including `--destructive` for errors.
 
-Both changes are not implemented yet, so names from them can still change.
+- `use-weekly-charging-window` makes the total power an average over the week. A
+  charging window and a charging time are still those of one work day.
+
+Names from changes that are not implemented yet can still change.
 
 The rounding was tried out with the real calculation and 3.9 million valid
 inputs. With conventional rounding, 644 of them showed a power that contradicts
 the decision, and 522 a charging time with two decimals that does. With the
-rules below, none did.
+rules below, none did. The rule for power was tried again with 943,250 inputs
+and the total power of `use-weekly-charging-window`, also without a
+contradiction.
 
 ## Goals / Non-Goals
 

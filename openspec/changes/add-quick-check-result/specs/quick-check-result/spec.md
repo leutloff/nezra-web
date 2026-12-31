@@ -24,8 +24,8 @@ in the chosen language. The decision MUST NOT be recognizable by color alone.
 
 #### Scenario: Fleet cannot charge
 
-- **WHEN** the form describes 10 vehicles, a tour from 07:00 to 17:00, 250 km
-  per day and 26 kWh/100 km
+- **WHEN** the form describes 10 vehicles, a tour from 07:00 to 17:00 on all 7
+  days, 250 km per day and 26 kWh/100 km
 - **THEN** the badge says "NO-GO"
 - **AND** the sentence is "Die Fahrzeuge können so nicht im Depot geladen
   werden."
@@ -44,8 +44,8 @@ the order of the calculation. The texts MUST NOT show reason codes.
 
 #### Scenario: Grid limit exceeded
 
-- **WHEN** the form describes 10 vehicles, a tour from 07:00 to 17:00, 250 km
-  per day and 26 kWh/100 km
+- **WHEN** the form describes 10 vehicles, a tour from 07:00 to 17:00 on all 7
+  days, 250 km per day and 26 kWh/100 km
 - **THEN** the only reason is "Die Gesamtleistung muss unter dem Limit von 44 kW
   am Netzanschluss bleiben."
 
@@ -58,8 +58,8 @@ the order of the calculation. The texts MUST NOT show reason codes.
 
 #### Scenario: Two reasons
 
-- **WHEN** the form describes 10 vehicles, a tour from 06:00 to 22:00, 300 km
-  per day and 30 kWh/100 km
+- **WHEN** the form describes 10 vehicles, a tour from 06:00 to 22:00 on all 7
+  days, 300 km per day and 30 kWh/100 km
 - **THEN** the result lists first the charging window and then the grid limit
 
 #### Scenario: No capacity left
@@ -109,7 +109,7 @@ MUST use the format of the chosen language.
 #### Scenario: Typical bakery
 
 - **WHEN** the form shows the preset values of "Bäckerei"
-- **THEN** the values are "Gesamtleistung" 9,5 kW, "Ladefenster" 16 h, "Ladezeit
+- **THEN** the values are "Gesamtleistung" 8,4 kW, "Ladefenster" 16 h, "Ladezeit
   pro Fahrzeug" 2 h 40 min and "Energie pro Woche" 528 kWh
 
 #### Scenario: Large numbers in both languages
@@ -127,8 +127,8 @@ shown as "< 1 kWh".
 
 #### Scenario: Power just below the limit
 
-- **WHEN** the form describes 4 vehicles, a tour from 08:00 to 22:00, 299.97 km
-  per day and 30 kWh/100 km, which needs 43.996 kW
+- **WHEN** the form describes 4 vehicles, a tour from 08:00 to 22:00 on all 7
+  days, 299.97 km per day and 30 kWh/100 km, which needs 43.996 kW
 - **THEN** the decision is GO and the total power is shown as "43,9 kW"
 
 #### Scenario: Charging time just above the window
@@ -158,21 +158,22 @@ without a change of focus, but not every changed value.
 #### Scenario: From GO to NO-GO
 
 - **GIVEN** the form shows the preset values of "Bäckerei" and the result is GO
-- **WHEN** the visitor changes the number of vehicles to 25
-- **THEN** the result is NO-GO with a total power of "49,8 kW"
+- **WHEN** the visitor changes the number of vehicles to 28
+- **THEN** the result is NO-GO with a total power of "45,1 kW"
 - **AND** the visitor did not have to leave the field
 
 #### Scenario: Weekdays
 
 - **GIVEN** the form shows the preset values of "Bäckerei"
 - **WHEN** the visitor removes Saturday
-- **THEN** the energy per week is 440 kWh and all other values stay the same
+- **THEN** the energy per week is 440 kWh and the total power is 7,4 kW
+- **AND** charging window and charging time per vehicle stay the same
 
 #### Scenario: Another industry
 
 - **GIVEN** the result for "Bäckerei" is shown
-- **WHEN** the visitor chooses "Pflegedienst"
-- **THEN** the result shows a total power of "8,4 kW"
+- **WHEN** the visitor chooses "Metzgerei"
+- **THEN** the result shows a total power of "7,3 kW"
 
 #### Scenario: Announce only a changed decision
 
@@ -183,22 +184,24 @@ without a change of focus, but not every changed value.
 ### Requirement: No result for incomplete or invalid input
 
 While any input is missing or invalid, the result SHALL show "Kein Ergebnis" in
-German or "No result" in English, and a sentence that all inputs must be
-complete and valid. It MUST NOT show a decision, a reason or a value then, also
-not one of an earlier result.
+German or "No result" in English, a sentence that all inputs must be complete
+and valid, and a dash in place of every number that depends on the inputs. It
+MUST NOT show a decision, a reason or a value then, also not one of an earlier
+result. It MUST NOT open a dialog.
 
 #### Scenario: Invalid input
 
 - **GIVEN** the form shows the preset values of "Bäckerei" and the result is GO
 - **WHEN** the visitor changes the number of vehicles to 51
-- **THEN** the result shows "Kein Ergebnis" and neither GO nor any value
+- **THEN** the result shows "Kein Ergebnis" instead of GO, and a dash for each of
+  the four values
 - **AND** this happens even before the visitor leaves the field
 
 #### Scenario: Input corrected
 
 - **GIVEN** the result shows "Kein Ergebnis" because of 51 vehicles
 - **WHEN** the visitor changes the number of vehicles to 3
-- **THEN** the result is GO with a total power of "9,5 kW"
+- **THEN** the result is GO with a total power of "8,4 kW"
 
 #### Scenario: Second tour without times
 
@@ -221,8 +224,8 @@ units in the new language.
 
 #### Scenario: Switch to English
 
-- **GIVEN** the form describes 1 vehicle, a tour from 06:00 to 22:00, 300 km per
-  day and 30 kWh/100 km
+- **GIVEN** the form describes 1 vehicle, a tour from 06:00 to 22:00 on all 7
+  days, 300 km per day and 30 kWh/100 km
 - **WHEN** the visitor switches to English
 - **THEN** the badge still says "NO-GO"
 - **AND** the reason is "The charging window is too short: each vehicle needs

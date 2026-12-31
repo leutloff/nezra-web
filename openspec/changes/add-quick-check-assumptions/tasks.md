@@ -5,15 +5,17 @@ needs access to `ui.shadcn.com`, task 4.1 a running local Supabase.
 
 ## 1. Prerequisites and sources
 
-- [ ] 1.1 Confirm on an up-to-date main that `add-quick-check-form` and
-  `add-quick-check-result` are archived, and stop if one is not. If names or
+- [ ] 1.1 Confirm on an up-to-date main that `use-weekly-charging-window`,
+  `add-quick-check-form` and `add-quick-check-result` are archived, and stop if
+  one is not. If names or
   behavior differ from the [design](design.md), update the artifacts before
   writing code. Verify with
   `pnpm exec openspec validate add-quick-check-assumptions --strict`.
 - [ ] 1.2 Give the sources in `lib/quick-check/constants.ts` a German and an
   English text and separate references (decision 3 and "Sources"). Extend
   `constants.test.ts`: no text is empty in either language, vehicle classes
-  start with "Annahme: " and "Assumption: ", every reference has a name and an
+  start with "Annahme: " and "Assumption: ", no source contains "Product
+  requirement", every reference has a name and an
   `https` address, and no text contains one. Verify that `pnpm test` passes with
   the version and the values unchanged, and that every address opens.
 
@@ -30,20 +32,29 @@ needs access to `ui.shadcn.com`, task 4.1 a running local Supabase.
   the texts to both translation files. Test in both languages the scenarios of
   "Origin of the consumption", "Show the calculation steps", "Show which rules
   decide" and "Values agree with the result", a base load of 10 kW, and one of
-  44 kW, which fails two rules. Verify that `pnpm test` passes and that
+  44 kW, which fails two rules. Test that an invalid input gives the constants
+  and no other value. Verify that `pnpm test` passes and that
   `pnpm typecheck` fails after removing the text of one constant; put it back.
 
 ## 3. Explanation
 
 - [ ] 3.1 Add the dialog in `app/` and open it from the result card (decisions
   1, 2, 8 and 9). Test through the form that it lists all five assumptions with
-  their sources, follows a changed input, and shows no steps for 51 vehicles.
-  Test opening, closing with the button and with Escape, the returned focus, the
-  four rules of the calculation, the links, and English. Verify that `pnpm test`
-  passes, including the unchanged tests of form and result.
-- [ ] 3.2 Update `docs/mvp-scope.md`: the explanation opens from the result,
-  names an adjusted consumption as the visitor's own value, and shows no steps
-  while an input is invalid. Verify that `pnpm lint:md` passes.
+  their sources and follows a changed input. Test for 51 vehicles that the
+  constants with their sources and the four statements of "Explain the rules of
+  the calculation" stay, that consumption, all nine steps and all three rules
+  for GO show a dash, and that the decision is "Kein Ergebnis" with its
+  sentence. Test opening, closing with the button and with Escape, the returned
+  focus, the links, and English. Verify that `pnpm test` passes, including the
+  unchanged tests of form and result.
+- [ ] 3.2 Frame the weekdays in red while their error is shown (decision 10).
+  Test all scenarios of the
+  [form delta](specs/quick-check-form/spec.md), with fields and tours, and that
+  no dialog is open after an invalid input. Verify that `pnpm test` passes.
+- [ ] 3.3 Update `docs/mvp-scope.md`: the explanation opens from the result,
+  names an adjusted consumption as the visitor's own value, and shows dashes
+  while an input is invalid; fields with an error are framed in red. Verify
+  that `pnpm lint:md` passes.
 
 ## 4. Completion gate
 
