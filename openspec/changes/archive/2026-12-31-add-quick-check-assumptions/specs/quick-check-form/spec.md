@@ -24,7 +24,7 @@ with the error. An invalid input MUST NOT open a dialog or move the focus.
   leaves the field
 - **THEN** start and end of this tour both have a red frame
 
-#### Scenario: No weekday
+#### Scenario: Frame around the weekdays
 
 - **GIVEN** only Monday is chosen
 - **WHEN** the visitor removes Monday
