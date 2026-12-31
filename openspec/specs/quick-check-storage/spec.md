@@ -51,7 +51,7 @@ its ID.
   and 20 kWh/100 km
 - **THEN** one check with exactly these inputs and no second tour is stored for
   this visitor
-- **AND** its decision is GO with no reasons and a total power of about 9.71 kW
+- **AND** its decision is GO with no reasons and a total power of about 7.39 kW
 - **AND** it names the version of the constants used
 
 #### Scenario: Store a check with two tours
