@@ -14,11 +14,13 @@ What shapes the approach:
   addresses inside it. No code outside its test reads `source`.
 - `add-quick-check-result` plans `lib/quick-check/result-view.ts`, which formats
   the values of the card, and one call of `runQuickCheck` in `QuickCheck`.
+- `use-weekly-charging-window` plans `weeklyChargingWindowHours` in the result
+  and takes the power of the fleet from the whole week.
 - `add-quick-check-form` plans the state of the form. Until NZR-24, leaving the
-  page loses the inputs.
+  page loses the inputs. Its implementation in pull request 36 already frames
+  invalid fields and both times of a wrong tour in red, but not the weekdays.
 
-The form and the result are not implemented yet, so names from them can still
-change.
+Names from changes that are not merged yet can still change.
 
 Tried out in a scratch copy:
 
@@ -27,8 +29,9 @@ Tried out in a scratch copy:
   Escape and gives the focus back to its button.
 - Its own close buttons carry the fixed English text "Close", and it has no
   maximum height.
-- With 831,600 valid inputs, rounding the power of the fleet on its own gave 112
-  sums that do not add up. With decision 5, none did.
+- With 943,250 valid inputs and the weekly calculation, rounding the power of the
+  fleet on its own gave 2,138 sums that do not add up. With decision 5, none
+  did.
 
 ## Goals / Non-Goals
 
@@ -52,14 +55,16 @@ directly, and explaining the ranges behind the presets of the industries.
    same type serves constants and vehicle classes. Web addresses inside a text
    would be long, not clickable, and repeated per language. The texts stay in
    `constants.ts` and not in the translation files, because a source belongs to
-   its value and `label` of the vehicle classes already works this way. The
-   version stays `1.0.0`, as no value changes.
+   its value and `label` of the vehicle classes already works this way. This
+   change does not raise the version, as no value changes.
 4. **`lib/quick-check/assumptions-view.ts` prepares the numbers.** A pure
    function takes the outcome, the language and the constants, and returns
    formatted values per assumption, step and rule. The translation files turn
    them into formulas, as they contain words such as "Fahrzeuge". The component
-   only renders. The view takes `chargingWindowHours`, the energies and the
-   powers from the result and calculates none of them.
+   only renders. The view takes both charging windows, the energies and the
+   powers from the result and calculates none of them. Without a result, the
+   same function returns the constants and no values, and the component shows a
+   dash for each missing one. So names and order of the rows never change.
 5. **Power of the fleet is rounded like the total power.** Both use the function
    of `result-view.ts`: one decimal, and below the limit never shown as the
    limit. For the fleet, the limit is the power available for charging. The
@@ -76,7 +81,8 @@ directly, and explaining the ranges behind the presets of the industries.
 7. **Rules read `reasons` instead of comparing.** Each rule belongs to one
    `QuickCheckReason`, and is not met exactly when the reason is present. So
    floating-point tolerance stays in the calculation. The texts are typed by
-   code, like the reason texts of the card.
+   code, like the reason texts of the card. Name, compared values and state are
+   separate, so that a dash can replace the last two.
 8. **Own close button and scrolling.** `DialogContent` is used with
    `showCloseButton={false}` and a `DialogClose` with a translated text. The
    dialog is limited to the height of the screen, and only its body scrolls.
@@ -84,6 +90,12 @@ directly, and explaining the ranges behind the presets of the industries.
    list for the assumptions, an ordered list for the steps, and a list for the
    rules. "Erfüllt" and "nicht erfüllt" are words beside an icon. Links to
    publications open a new tab with `rel="noreferrer"` and say so.
+10. **Errors stay at the field.** The dialog opens only from its button, and
+    nothing listens to errors. The red frame uses `aria-invalid` and the
+    `--destructive` color of the shadcn fields. `aria-invalid` is not allowed on
+    a group, so the weekdays get the same frame from a class. A red background
+    was rejected, because the teal background already marks a replaced
+    consumption.
 
 ### Texts
 
@@ -99,38 +111,39 @@ German and English, with values in braces:
 - Consumption of the class: "Wert für {class}." / "Value for {class}."
 - Adjusted consumption: "Ihre Eingabe. Wert für {class}: {value}." / "Your
   input. Value for {class}: {value}."
-- Steps: "Ladefenster", "Energie pro Fahrzeug und Tag", "Energie aus dem Netz
-  pro Fahrzeug und Tag", "Ladezeit pro Fahrzeug", "Verfügbare Leistung zum
-  Laden", "Ladeleistung der Flotte", "Gesamtleistung", "Energie pro Woche" /
-  "Charging window", "Energy per vehicle and day", "Energy from the grid per
-  vehicle and day", "Charging time per vehicle", "Power available for charging",
-  "Charging power of the fleet", "Total power", "Energy per week"
+- Steps: "Ladefenster an einem Arbeitstag", "Energie pro Fahrzeug und Tag",
+  "Energie aus dem Netz pro Fahrzeug und Tag", "Ladezeit pro Fahrzeug", "Energie
+  pro Woche", "Ladefenster pro Woche", "Verfügbare Leistung zum Laden",
+  "Ladeleistung der Flotte", "Gesamtleistung" / "Charging window on a work day",
+  "Energy per vehicle and day", "Energy from the grid per vehicle and day",
+  "Charging time per vehicle", "Energy per week", "Charging window per week",
+  "Power available for charging", "Charging power of the fleet", "Total power"
 - Rounding: "Die Werte sind gerundet. Gerechnet wird mit den genauen Werten." /
   "The values are rounded. The calculation uses the exact values."
-- Rules:
-  - "Es bleibt Leistung zum Laden: {available}" / "Power is left for charging:
-    {available}"
-  - "Die Ladezeit ist nicht länger als das Ladefenster: {time}, Ladefenster
-    {window}" / "The charging time is not longer than the charging window:
-    {time}, charging window {window}"
-  - "Die Gesamtleistung liegt unter dem Limit: {power}, Limit {limit}" / "The
-    total power is below the limit: {power}, limit {limit}"
+- Rules, each followed by its values:
+  - "Es bleibt Leistung zum Laden" / "Power is left for charging": "{available}"
+  - "Jedes Fahrzeug lädt innerhalb des Ladefensters eines Arbeitstags" / "Each
+    vehicle charges within the charging window of a work day": "{time} von
+    {window}" / "{time} of {window}"
+  - "Der Netzanschluss reicht für die Energie einer ganzen Woche" / "The grid
+    connection is sufficient for the energy of a whole week": "{power}, Limit
+    {limit}" / "{power}, limit {limit}"
 - State of a rule: "erfüllt", "nicht erfüllt" / "met", "not met"
 - Charging window: "Die gesamte Zeit außerhalb der Touren zählt als Ladezeit,
-  bei zwei Touren auch die Pause dazwischen. Wenn Sie dazwischen nicht laden
-  können, geben Sie eine lange Tour ein." / "All time outside the tours counts
-  as charging time, with two tours also the break in between. If you cannot
-  charge in between, enter one long tour."
+  auch die Pause zwischen zwei Touren und Tage ohne Tour. Wenn Sie zwischen zwei
+  Touren nicht laden können, geben Sie eine lange Tour ein." / "All time outside
+  the tours counts as charging time, also the break between two tours and days
+  without tours. If you cannot charge between two tours, enter one long tour."
 - Load management: "Das Ergebnis setzt ein Lastmanagement voraus. Es verteilt
-  das Laden aller Fahrzeuge auf das gesamte Ladefenster." / "The result relies
-  on load management. It spreads the charging of all vehicles over the whole
-  charging window."
-- Battery: "Ob die Batterie für die Kilometer pro Tag reicht, prüft der Quick
-  Check nicht." / "The Quick Check does not check whether the battery is
-  sufficient for the kilometers per day."
-- No result: "Der Rechenweg erscheint, sobald alle Eingaben vollständig und
-  gültig sind." / "The calculation appears as soon as all inputs are complete
-  and valid."
+  das Laden aller Fahrzeuge auf die ganze Woche." / "The result relies on load
+  management. It spreads the charging of all vehicles over the whole week."
+- Battery: "Ob die Batterien genug Energie speichern können, prüft der Quick
+  Check nicht." / "The Quick Check does not check whether the batteries can store
+  enough energy."
+- No result: "Kein Ergebnis" / "No result" as in the card, and "Die Werte
+  erscheinen, sobald alle Eingaben vollständig und gültig sind." / "The values
+  appear as soon as all inputs are complete and valid."
+- Missing value: "–"
 - Close and new tab: "Schließen", "öffnet neuen Tab" / "Close", "opens a new
   tab"
 
@@ -138,8 +151,7 @@ German and English, with values in braces:
 
 References in brackets. The web addresses stay the ones in `constants.ts`.
 
-- Grid limit, charging power and base load: "Vorgabe des Quick Checks, kein Wert
-  Ihres Standorts" / "Set by the Quick Check, not a value of your site"
+- Grid limit, charging power and base load: "Fester Wert" / "Fixed value"
 - Charging efficiency: "Annahme: Verluste von etwa 5 bis 10 % an einer Wallbox"
   / "Assumption: losses of about 5 to 10% at a wallbox" (ADAC)
 - `small-car`: "Annahme: 15,9 bis 19,9 kWh/100 km im Vergleich von Kleinwagen" /
@@ -158,8 +170,8 @@ References in brackets. The web addresses stay the ones in `constants.ts`.
 
 ## Risks / Trade-offs
 
-- [Names from `add-quick-check-form` and `add-quick-check-result` change during
-  their implementation] → Task 1.1 compares them before any code is written.
+- [Names from the three changes before this one change during their
+  implementation] → Task 1.1 compares them before any code is written.
 - [A visitor who recalculates with the shown values gets a slightly different
   result, up to about 2 kWh per week with 50 vehicles] → Accepted. The dialog
   says that the values are rounded.

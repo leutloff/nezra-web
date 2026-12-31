@@ -8,9 +8,9 @@ answer beside the form: GO or NO-GO, with every reason and the values behind it.
 
 ## Prerequisites
 
-Implementation starts only when `add-ui-foundation` and `add-quick-check-form`
-are implemented and archived. Both are only planned so far. This change uses
-their components, translation files and form state.
+Implementation starts only when `add-ui-foundation`, `add-quick-check-form` and
+`use-weekly-charging-window` are implemented and archived. This change uses
+their components, translation files, form state and total power.
 
 ## What Changes
 
@@ -21,9 +21,17 @@ their components, translation files and form state.
 - Show the total power as a bar with a marker at the limit of 44 kW.
 - Show four values: total power, charging window, charging time per vehicle and
   energy per week.
-- Show "Kein Ergebnis" and no values while an input is missing or invalid, so
-  an old result never looks current.
+- Show "Kein Ergebnis" and a dash instead of each value while an input is
+  missing or invalid, so an old result never looks current.
 - Round the shown values so that they never contradict the decision.
+
+### Settled decisions
+
+The product owner decided on 2026-12-30:
+
+- Invalid input leads to a neutral result with a dash instead of each number.
+  The field with the error is marked; no dialog opens.
+- GO means that the 44 kW connection can deliver the energy of a whole week.
 
 ### Assumptions to confirm in the review
 
@@ -31,8 +39,6 @@ The issue leaves these points open. The plan assumes:
 
 - Charging window and charging time are shown in hours and minutes, such as
   "2 h 40 min", not as "2,67 h" as in the UI spec of `nezra-proto`.
-- While an input is invalid, the old values disappear instead of being shown in
-  gray.
 - The bar has no amber warning below the limit. The prototype turns amber at
   35 kW, but neither the UI spec nor the MVP scope defines such a level.
 
