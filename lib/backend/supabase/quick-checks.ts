@@ -36,14 +36,19 @@ type Client = SupabaseClient<Database>;
 // Row level security limits every query to the checks of the client's visitor.
 // The functions throw the error of a failed request.
 
+/** Replaces the values instead if the visitor already has a check with this key. */
 export async function createQuickCheck(
   client: Client,
+  creationKey: string,
   values: QuickCheckValues,
   signal: AbortSignal,
 ): Promise<StoredQuickCheck> {
   const { data } = await client
     .from("quick_checks")
-    .insert(toColumns(values))
+    .upsert(
+      { ...toColumns(values), creation_key: creationKey },
+      { onConflict: "owner_id,creation_key" },
+    )
     .select()
     .abortSignal(signal)
     .single()

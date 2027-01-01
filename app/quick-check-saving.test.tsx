@@ -301,6 +301,42 @@ describe("a failed save", () => {
     expect(status()).toBe(SAVED);
   });
 
+  test("is repeated when the visitor returns to the same inputs", async () => {
+    await failToSave();
+    backend.isReachable = true;
+
+    type(count(), "");
+    await wait(1_000);
+    expect(status()).toBe(INVALID);
+    type(count(), "3");
+    await wait(1_000);
+
+    expect(backend.checks).toMatchObject([{ vehicleCount: 3 }]);
+    expect(status()).toBe(SAVED);
+  });
+
+  test.each([
+    ["trying again", () => click(RETRY), 3],
+    ["the next change", () => type(count(), "4"), 4],
+  ])("whose answer was lost leads to one check after %s", async (_case, act, vehicleCount) => {
+    openStartPage(industries);
+    const store = actions.createQuickCheck.getMockImplementation()!;
+    actions.createQuickCheck.mockImplementationOnce(async (...args) => {
+      await store(...args);
+      throw new Error("connection lost");
+    });
+    type(count(), "3");
+    await wait(1_000);
+    expect(status()).toBe(FAILED);
+    const [{ id }] = backend.checks;
+
+    act();
+    await wait(1_000);
+
+    expect(status()).toBe(SAVED);
+    expect(backend.checks).toMatchObject([{ id, vehicleCount }]);
+  });
+
   test.each(["createQuickCheck", "ensureVisitor"])("includes a rejected %s", async (name) => {
     openStartPage(industries);
     const mock = name === "ensureVisitor" ? visitor.ensureVisitor : actions.createQuickCheck;

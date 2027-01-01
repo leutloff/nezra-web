@@ -93,6 +93,18 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
   nothing is cut off at a width of 375 pixels, and that all new texts have a
   contrast of at least 4.5:1.
 
+## 6. Review findings
+
+- [x] 6.1 Store one check although an answer was lost (decision 18), and reject
+  more than two decimals (decision 20), with a migration. Test the new scenarios
+  of the [storage delta](specs/quick-check-storage/spec.md), two requests at the
+  same time, and the database constraints. Verify that `pnpm test` and
+  `pnpm test:db` pass.
+- [x] 6.2 Cancel requests of the browser client (decision 19), and try again when
+  the visitor returns to inputs that could not be saved. Test the new scenarios
+  of "Failed save" in the [saving spec](specs/quick-check-saving/spec.md). Verify
+  that `pnpm test` and `pnpm test:e2e` pass.
+
 ## Workflow follow-up
 
 - Archive the change in the last commit of the implementation pull request.

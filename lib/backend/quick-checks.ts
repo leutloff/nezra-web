@@ -21,13 +21,17 @@ const UUID_PATTERN = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-/** Stores a new check for the visitor of the current request. */
+/**
+ * Stores a new check for the visitor of the current request. Repeating it with
+ * the same key after a lost answer changes this check instead of adding another.
+ */
 export async function createQuickCheck(
+  creationKey: string,
   values: QuickCheckValues,
 ): Promise<QuickCheckSaved | QuickCheckStorageFailure> {
   return asVisitor<QuickCheckSaved>(async (client, signal) => ({
     ok: true,
-    quickCheck: await queries.createQuickCheck(client, values, signal),
+    quickCheck: await queries.createQuickCheck(client, creationKey, values, signal),
   }));
 }
 
@@ -133,6 +137,6 @@ function violatesForeignKey(error: unknown, constraint: string): boolean {
   );
 }
 
-function isUuid(id: unknown): id is string {
+export function isUuid(id: unknown): id is string {
   return typeof id === "string" && UUID_PATTERN.test(id);
 }

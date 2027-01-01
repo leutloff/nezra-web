@@ -71,11 +71,17 @@ export function useSaving({
   const [isRetrying, setIsRetrying] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deletingFailed, setDeletingFailed] = useState(false);
+  // Stands for the check that this form creates, over all attempts to create it.
+  const creationKey = useRef<string | null>(null);
   const runningSave = useRef<Promise<void>>(Promise.resolve());
   const dueAt = useRef(0);
 
   // Industries that arrive later can fill the form without the visitor.
   if (!isChanged && progress.storedKey !== key) setProgress({ ...progress, storedKey: key });
+  // Returning to these inputs later is a change like any other.
+  else if (progress.failedKey !== null && progress.failedKey !== key) {
+    setProgress({ ...progress, failedKey: null });
+  }
 
   const mustSave =
     isChanged &&
@@ -88,7 +94,8 @@ export function useSaving({
   const startSaving = useEffectEvent(() => {
     if (!inputs) return;
     setIsSaving(true);
-    runningSave.current = save(inputs, progress.checkId).then((outcome) => {
+    creationKey.current ??= crypto.randomUUID();
+    runningSave.current = save(inputs, progress.checkId, creationKey.current).then((outcome) => {
       const savedKey = toKey(outcome.inputs, constantsVersion);
       if (inputs.industryId !== null && outcome.inputs.industryId === null) {
         onIndustryRejected(inputs.industryId);
@@ -185,7 +192,11 @@ type SaveOutcome = {
 } & ({ result: "saved"; checkId: string } | { result: "failed" | "switchedOff" });
 
 /** Creates the identity if needed and stores the inputs. Never rejects. */
-async function save(inputs: SavedInputs, checkId: string | null): Promise<SaveOutcome> {
+async function save(
+  inputs: SavedInputs,
+  checkId: string | null,
+  creationKey: string,
+): Promise<SaveOutcome> {
   let sent = inputs;
   try {
     const visitor = await ensureVisitor();
@@ -193,10 +204,10 @@ async function save(inputs: SavedInputs, checkId: string | null): Promise<SaveOu
       return { inputs, result: visitor.error === "switched_off" ? "switchedOff" : "failed" };
     }
 
-    let answer = await store(sent, checkId);
+    let answer = await store(sent, checkId, creationKey);
     if (!answer.ok && answer.error === "unknown_industry") {
       sent = { ...inputs, industryId: null };
-      answer = await store(sent, checkId);
+      answer = await store(sent, checkId, creationKey);
     }
     if (answer.ok) return { inputs: sent, result: "saved", checkId: answer.quickCheck.id };
   } catch (error) {
@@ -206,12 +217,12 @@ async function save(inputs: SavedInputs, checkId: string | null): Promise<SaveOu
 }
 
 /** Updates the check, or creates a new one if it was deleted elsewhere. */
-async function store(inputs: SavedInputs, checkId: string | null) {
+async function store(inputs: SavedInputs, checkId: string | null, creationKey: string) {
   if (checkId !== null) {
     const answer = await updateQuickCheck(checkId, inputs);
     if (answer.ok || answer.error !== "not_found") return answer;
   }
-  return createQuickCheck(inputs);
+  return createQuickCheck(creationKey, inputs);
 }
 
 async function deleteChecks(): Promise<boolean> {

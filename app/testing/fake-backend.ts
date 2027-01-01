@@ -19,6 +19,8 @@ export const backend = {
   isReachable: true,
   acceptsVisitors: true,
   deletedIndustries: [] as number[],
+  /** The IDs of the created checks by their creation keys. */
+  createdIds: new Map<string, string>(),
 };
 
 let lastId = 0;
@@ -32,6 +34,7 @@ export function resetBackend() {
     isReachable: true,
     acceptsVisitors: true,
     deletedIndustries: [],
+    createdIds: new Map(),
   });
   for (const mock of [...Object.values(actions), ...Object.values(visitor)]) mock.mockClear();
 }
@@ -83,7 +86,12 @@ function store(inputs: SavedInputs, earlier: StoredQuickCheck | null) {
 }
 
 export const actions = {
-  createQuickCheck: vi.fn(async (inputs: SavedInputs) => store(inputs, null)),
+  createQuickCheck: vi.fn(async (creationKey: string, inputs: SavedInputs) => {
+    const id = backend.createdIds.get(creationKey);
+    const answer = store(inputs, backend.checks.find((check) => check.id === id) ?? null);
+    if (answer.ok) backend.createdIds.set(creationKey, answer.quickCheck.id);
+    return answer;
+  }),
   updateQuickCheck: vi.fn(async (id: string, inputs: SavedInputs) => {
     if (!backend.isReachable) return unavailable;
     const earlier = backend.checks.find((check) => check.id === id);

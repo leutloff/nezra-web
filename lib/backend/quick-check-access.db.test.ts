@@ -185,10 +185,16 @@ describe("the database rejects", () => {
   test.each<[string, TablesUpdate<"quick_checks">, string]>([
     ["0.99 km", { km_per_day: 0.99 }, "km_per_day_from_1_to_1000"],
     ["1000.01 km", { km_per_day: 1000.01 }, "km_per_day_from_1_to_1000"],
+    ["80.125 km", { km_per_day: 80.125 }, "km_per_day_has_at_most_2_decimals"],
     ["no vehicle", { vehicle_count: 0 }, "vehicle_count_from_1_to_50"],
     ["51 vehicles", { vehicle_count: 51 }, "vehicle_count_from_1_to_50"],
     ["0.99 kWh", { consumption_kwh_per_100_km: 0.99 }, "consumption_from_1_to_200"],
     ["200.01 kWh", { consumption_kwh_per_100_km: 200.01 }, "consumption_from_1_to_200"],
+    [
+      "16.001 kWh",
+      { consumption_kwh_per_100_km: 16.001 },
+      "consumption_has_at_most_2_decimals",
+    ],
     ["a class it does not know", { vehicle_class: "truck" as never }, "enum vehicle_class"],
     ["a start of 06:03", { tour_start: "06:03" }, TIME_STEPS],
     ["an end of 10:00:01", { tour_end: "10:00:01" }, TIME_STEPS],

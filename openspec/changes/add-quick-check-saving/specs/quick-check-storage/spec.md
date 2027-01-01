@@ -116,9 +116,10 @@ constants in one step. It MUST ignore any result or constant sent by the browser
 
 The app MUST reject a create or update whose inputs the calculation does not
 accept, whose weekdays are empty, repeated or unknown, or that names an industry
-that does not exist. It MUST say what is wrong and leave the stored checks
-unchanged. The database itself MUST reject inputs outside the same limits, even
-when a request bypasses the app.
+that does not exist. It MUST also reject kilometers or a consumption with more
+than two decimals, because the form could not restore them. It MUST say what is
+wrong and leave the stored checks unchanged. The database itself MUST reject
+inputs outside the same limits, even when a request bypasses the app.
 
 #### Scenario: Invalid value on create
 
@@ -133,6 +134,13 @@ when a request bypasses the app.
 - **WHEN** the visitor updates it without any weekday
 - **THEN** the update fails with an error that names the weekdays
 - **AND** the stored check is unchanged
+
+#### Scenario: Too many decimals
+
+- **GIVEN** a visitor without checks
+- **WHEN** a request saves a check with 80.125 km per day
+- **THEN** the save fails with an error that names the kilometers
+- **AND** no check is stored
 
 #### Scenario: Second tour without a break
 
@@ -167,6 +175,24 @@ when a request bypasses the app.
 
 ## ADDED Requirements
 
+### Requirement: One check per creation
+
+A visitor SHALL be able to repeat a request to create a check when its answer was
+lost. The app MUST then change the check that exists and MUST NOT store a second
+one.
+
+#### Scenario: Repeat a request whose answer was lost
+
+- **GIVEN** a check was stored, but the browser did not get the answer
+- **WHEN** the browser repeats the request with 4 vehicles
+- **THEN** the visitor has one check, with 4 vehicles
+
+#### Scenario: Two visitors use the same key for a request
+
+- **GIVEN** a stored check of visitor A
+- **WHEN** visitor B creates a check with the key of A's request
+- **THEN** B gets a check of their own, and A's check is unchanged
+
 ### Requirement: Check without an industry
 
 A check SHALL be able to have no industry, because an industry only provides
@@ -198,7 +224,7 @@ The app SHALL delete all checks of the current visitor permanently on request an
 then remove the identity from the browser. It MUST NOT touch checks of other
 visitors. Without any check or identity, the request MUST succeed too.
 
-#### Scenario: Several checks
+#### Scenario: Delete all of several checks
 
 - **GIVEN** visitor A with two checks and visitor B with one
 - **WHEN** A deletes all their data

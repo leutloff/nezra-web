@@ -108,21 +108,36 @@ test("switched-off sign-ins are an outcome of their own, not an error", async ()
   expect(console.error).not.toHaveBeenCalled();
 });
 
-test("a sign-in that never answers is unavailable after 5 seconds and not repeated", async () => {
+test("a sign-in that never answers is cancelled, so that the next call starts a new one", async () => {
   vi.useFakeTimers();
-  let finish: (response: Response) => void = () => {};
-  fetchMock.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+  const signals: AbortSignal[] = [];
+  fetchMock.mockImplementationOnce(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init!.signal!;
+        signals.push(signal);
+        signal.addEventListener("abort", () => reject(signal.reason));
+      }),
+  );
 
-  const first = ensureVisitor();
+  const both = Promise.all([ensureVisitor(), ensureVisitor()]);
   await vi.advanceTimersByTimeAsync(5_000);
-  expect(await first).toEqual({ ok: false, error: "unavailable" });
-  const second = ensureVisitor();
-  await vi.advanceTimersByTimeAsync(5_000);
-  expect(await second).toEqual({ ok: false, error: "unavailable" });
 
+  expect(await both).toEqual(Array(2).fill({ ok: false, error: "unavailable" }));
   expect(requestedPaths()).toEqual(["/auth/v1/signup"]);
-  finish(answer(503, {}));
-  await vi.advanceTimersByTimeAsync(0);
+  expect(signals[0].aborted).toBe(true);
+
+  fetchMock.mockImplementation(async () =>
+    answer(200, {
+      access_token: "header.payload.signature",
+      refresh_token: randomUUID(),
+      token_type: "bearer",
+      expires_in: 3600,
+      user: { id: "visitor", is_anonymous: true },
+    }),
+  );
+  expect(await ensureVisitor()).toEqual({ ok: true });
+  expect(requestedPaths()).toEqual(["/auth/v1/signup", "/auth/v1/signup"]);
 });
 
 describe("forgetting the visitor", () => {

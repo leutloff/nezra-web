@@ -118,9 +118,9 @@ async function industryId(name: string): Promise<number> {
 }
 
 /** Saves like the screen will do: with an identity, created if needed. */
-async function save(inputs: unknown) {
+async function save(inputs: unknown, creationKey: string = randomUUID()) {
   expect(await ensureVisitor()).toEqual({ ok: true });
-  return createQuickCheck(inputs);
+  return createQuickCheck(creationKey, inputs);
 }
 
 async function saved(inputs: unknown): Promise<StoredQuickCheck> {
@@ -170,7 +170,7 @@ describe("the visitor identity", () => {
   test("is required to create, update and delete", async () => {
     const noVisitor = { ok: false, error: "no_visitor" };
 
-    expect(await createQuickCheck(bakery)).toEqual(noVisitor);
+    expect(await createQuickCheck(randomUUID(), bakery)).toEqual(noVisitor);
     expect(await updateQuickCheck(randomUUID(), bakery)).toEqual(noVisitor);
     expect(await deleteQuickCheck(randomUUID())).toEqual(noVisitor);
     expect(await newUsers()).toEqual([]);
@@ -180,7 +180,7 @@ describe("the visitor identity", () => {
     const { id, ownerId } = await saved(bakery);
     await admin.auth.admin.deleteUser(ownerId);
 
-    expect(await createQuickCheck(bakery)).toEqual({ ok: false, error: "no_visitor" });
+    expect(await createQuickCheck(randomUUID(), bakery)).toEqual({ ok: false, error: "no_visitor" });
     expect((await deleteQuickCheck(id)).ok).toBe(false);
     expect(await latest()).toBeNull();
   });
@@ -551,5 +551,50 @@ describe("deleting all data of a visitor", () => {
     expect(await deleteAllQuickChecks()).toEqual({ ok: false, error: "unavailable" });
 
     expect(document.cookie).toBe(cookies);
+  });
+});
+
+describe("creating with the same key again", () => {
+  const checksOf = async (ownerId: string) =>
+    (await admin.from("quick_checks").select().eq("owner_id", ownerId).throwOnError()).data;
+
+  test("changes the check, also when both requests run at the same time", async () => {
+    const key = randomUUID();
+    expect(await ensureVisitor()).toEqual({ ok: true });
+
+    const answers = await Promise.all([
+      createQuickCheck(key, bakery),
+      createQuickCheck(key, bakery),
+    ]);
+    const last = await createQuickCheck(key, { ...bakery, vehicleCount: 4 });
+
+    if (!last.ok) throw new Error("The save failed.");
+    const { id, ownerId } = last.quickCheck;
+    expect(answers).toMatchObject([
+      { ok: true, quickCheck: { id } },
+      { ok: true, quickCheck: { id } },
+    ]);
+    expect(await checksOf(ownerId)).toMatchObject([{ id, vehicle_count: 4 }]);
+  });
+
+  test("does not touch the check of another visitor", async () => {
+    const key = randomUUID();
+    const first = await save(bakery, key);
+    switchBrowser("");
+    const second = await save({ ...bakery, vehicleCount: 4 }, key);
+
+    if (!first.ok || !second.ok) throw new Error("A save failed.");
+    expect(second.quickCheck.ownerId).not.toBe(first.quickCheck.ownerId);
+    expect(await checksOf(first.quickCheck.ownerId)).toMatchObject([{ vehicle_count: 2 }]);
+  });
+});
+
+test("two decimals are stored and read unchanged", async () => {
+  const precise = { ...bakery, kmPerDay: 80.15, consumptionKwhPer100Km: 22.35 };
+
+  await saved(precise);
+
+  expect(await readLatestQuickCheck()).toMatchObject({
+    quickCheck: { kmPerDay: 80.15, consumptionKwhPer100Km: 22.35 },
   });
 });

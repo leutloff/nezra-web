@@ -93,6 +93,24 @@ message MUST NOT reveal the cause.
 - **WHEN** the visitor uses "Erneut versuchen"
 - **THEN** the current inputs are saved and the page says "Gespeichert"
 
+#### Scenario: Return to the same inputs
+
+- **GIVEN** saving 3 vehicles failed and the backend responds again
+- **WHEN** the visitor clears the number and enters 3 again
+- **THEN** the check is saved with 3 vehicles
+
+#### Scenario: Answer lost
+
+- **GIVEN** the backend stored a new check, but its answer was lost
+- **WHEN** the visitor tries again or changes an input
+- **THEN** the visitor has one check with the current inputs
+
+#### Scenario: Sign-in without an answer
+
+- **GIVEN** the request for a new identity got no answer and saving failed
+- **WHEN** the backend responds again and the visitor tries again
+- **THEN** a new request is sent and the check is saved
+
 #### Scenario: Check deleted elsewhere
 
 - **GIVEN** the visitor deleted their check in another tab

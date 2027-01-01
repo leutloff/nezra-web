@@ -23,7 +23,7 @@ let values: QuickCheckValues;
 
 const signal = () => AbortSignal.timeout(5_000);
 const create = (change: Partial<QuickCheckValues> = {}) =>
-  createQuickCheck(visitor.client, { ...values, ...change }, signal());
+  createQuickCheck(visitor.client, randomUUID(), { ...values, ...change }, signal());
 const readLatest = () => readLatestQuickCheck(visitor.client, signal());
 const update = (id: string, change: Partial<QuickCheckValues>) =>
   updateQuickCheck(visitor.client, id, { ...values, ...change }, signal());

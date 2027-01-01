@@ -127,6 +127,19 @@ history of formulas.
     The test lives in `e2e/` and ends in `.e2e.ts`, so Vitest does not pick it
     up.
 
+18. **A key per form prevents a second check when an answer is lost.** The
+    browser chooses a UUID and sends it with every attempt to create the check.
+    The column `creation_key` is unique per owner, and creating is an upsert on
+    both. Reading the latest check before another attempt was rejected: after a
+    failed restore, it would overwrite the earlier check.
+19. **The browser client cancels every request after 5 seconds.** Otherwise one
+    sign-in without an answer would block all later attempts, because parallel
+    saves share it. A cancelled sign-in may still create an identity on the
+    server. It holds no check, so the cleanup removes it.
+20. **Stored kilometers and consumption have at most two decimals.** The form
+    accepts no more, because "1.000" must not become 1. App and database both
+    check it.
+
 ### Texts
 
 - Loading: "Ihr gespeicherter Check wird geladen …" / "Loading your saved

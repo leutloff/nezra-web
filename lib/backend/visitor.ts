@@ -21,7 +21,8 @@ let pending: Promise<VisitorOutcome> | undefined;
  */
 export function ensureVisitor(): Promise<VisitorOutcome> {
   // Two saves at the same time must not create two identities. This also holds
-  // for a request that is still running after its caller stopped waiting.
+  // for a request that is still running after its caller stopped waiting. The
+  // client cancels every request, so a later call can start again.
   pending ??= findOrCreateVisitor().finally(() => {
     pending = undefined;
   });
