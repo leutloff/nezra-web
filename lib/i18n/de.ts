@@ -1,3 +1,4 @@
+import type { ConstantTexts, RuleTexts, StepTexts } from "./assumptions-texts";
 import type { ErrorTexts } from "./error-texts";
 import type { ReasonTexts } from "./result-texts";
 
@@ -25,6 +26,75 @@ const reasons: ReasonTexts = {
     `Das Ladefenster ist zu kurz: Jedes Fahrzeug braucht ${chargingTime} zum Laden, hat aber nur ${chargingWindow} Zeit.`,
   GRID_LIMIT_EXCEEDED: ({ gridLimit }) =>
     `Die Gesamtleistung muss unter dem Limit von ${gridLimit} am Netzanschluss bleiben.`,
+};
+
+const vehicles = (count: number) => `${count}\u00a0${count === 1 ? "Fahrzeug" : "Fahrzeuge"}`;
+const days = (count: number) => `${count}\u00a0${count === 1 ? "Tag" : "Tage"}`;
+
+const constants: ConstantTexts = {
+  gridLimitKw: "Limit am Netzanschluss",
+  maxChargingPowerPerVehicleKw: "Ladeleistung pro Fahrzeug",
+  baseLoadKw: "Grundlast des Gebäudes",
+  chargingEfficiency: "Wirkungsgrad beim Laden",
+};
+
+const steps: StepTexts = {
+  chargingWindow: {
+    name: "Ladefenster an einem Arbeitstag",
+    formula: ({ hoursPerDay, tours }) =>
+      [hoursPerDay, ...tours.map((tour) => `${tour.duration} (${tour.start}–${tour.end})`)].join(" − "),
+  },
+  energyPerVehicle: {
+    name: "Energie pro Fahrzeug und Tag",
+    formula: ({ kmPerDay, consumption }) => `${kmPerDay} × ${consumption}`,
+  },
+  gridEnergyPerVehicle: {
+    name: "Energie aus dem Netz pro Fahrzeug und Tag",
+    formula: ({ energyPerVehicle, efficiency }) => `${energyPerVehicle} ÷ ${efficiency}`,
+  },
+  chargingTime: {
+    name: "Ladezeit pro Fahrzeug",
+    formula: ({ gridEnergyPerVehicle, chargingPower }) =>
+      `${gridEnergyPerVehicle} ÷ ${chargingPower}`,
+  },
+  weeklyEnergy: {
+    name: "Energie pro Woche",
+    formula: ({ vehicleCount, gridEnergyPerVehicle, workDays }) =>
+      `${vehicles(vehicleCount)} × ${gridEnergyPerVehicle} × ${days(workDays)}`,
+  },
+  weeklyChargingWindow: {
+    name: "Ladefenster pro Woche",
+    formula: ({ hoursPerWeek, workDays, tourDuration }) =>
+      `${hoursPerWeek} − ${days(workDays)} × ${tourDuration}`,
+  },
+  availablePower: {
+    name: "Verfügbare Leistung zum Laden",
+    formula: ({ gridLimit, baseLoad }) => `${gridLimit} − ${baseLoad}`,
+  },
+  fleetPower: {
+    name: "Ladeleistung der Flotte",
+    formula: ({ weeklyEnergy, weeklyChargingWindow }) =>
+      `${weeklyEnergy} ÷ ${weeklyChargingWindow}`,
+  },
+  totalPower: {
+    name: "Gesamtleistung",
+    formula: ({ baseLoad, fleetPower }) => `${baseLoad} + ${fleetPower}`,
+  },
+};
+
+const rules: RuleTexts = {
+  NO_CAPACITY_LEFT: {
+    name: "Es bleibt Leistung zum Laden",
+    compared: ({ availablePower }) => availablePower,
+  },
+  VEHICLE_WINDOW_TOO_SHORT: {
+    name: "Jedes Fahrzeug lädt innerhalb des Ladefensters eines Arbeitstags",
+    compared: ({ chargingTime, chargingWindow }) => `${chargingTime} von ${chargingWindow}`,
+  },
+  GRID_LIMIT_EXCEEDED: {
+    name: "Der Netzanschluss reicht für die Energie einer ganzen Woche",
+    compared: ({ totalPower, gridLimit }) => `${totalPower}, Limit ${gridLimit}`,
+  },
 };
 
 export const de = {
@@ -93,6 +163,33 @@ export const de = {
     chargingWindow: "Ladefenster",
     chargingTime: "Ladezeit pro Fahrzeug",
     weeklyEnergy: "Energie pro Woche",
+  },
+  assumptions: {
+    title: "Annahmen und Rechenweg",
+    close: "Schließen",
+    opensNewTab: "öffnet neuen Tab",
+    headings: {
+      assumptions: "Annahmen",
+      steps: "Rechenweg",
+      decision: "Entscheidung",
+      notes: "So rechnen wir",
+    },
+    constants,
+    consumption: "Verbrauch",
+    classValue: (vehicleClass: string) => `Wert für ${vehicleClass}.`,
+    ownValue: (vehicleClass: string, value: string) =>
+      `Ihre Eingabe. Wert für ${vehicleClass}: ${value}.`,
+    steps,
+    rounding: "Die Werte sind gerundet. Gerechnet wird mit den genauen Werten.",
+    rules,
+    met: "erfüllt",
+    notMet: "nicht erfüllt",
+    noResult: "Die Werte erscheinen, sobald alle Eingaben vollständig und gültig sind.",
+    notes: [
+      "Die gesamte Zeit außerhalb der Touren zählt als Ladezeit, auch die Pause zwischen zwei Touren und Tage ohne Tour. Wenn Sie zwischen zwei Touren nicht laden können, geben Sie eine lange Tour ein.",
+      "Das Ergebnis setzt ein Lastmanagement voraus. Es verteilt das Laden aller Fahrzeuge auf die ganze Woche.",
+      "Ob die Batterien genug Energie speichern können, prüft der Quick Check nicht.",
+    ],
   },
   errors,
 };

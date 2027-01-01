@@ -143,7 +143,11 @@ function WorkDays({
       >
         {t.tour.workDays}
       </span>
-      <div className="grid grid-cols-7 gap-1">
+      {/* `aria-invalid` is not allowed on a group. The frame looks like that of an invalid input. */}
+      <div
+        data-slot="weekdays"
+        className={`grid grid-cols-7 gap-1 ${error ? "rounded-lg outline outline-destructive ring-3 ring-destructive/20" : ""}`}
+      >
         {t.tour.weekdays.map(({ short, name }, index) => {
           const day = index + 1;
           const isChosen = chosen.includes(day);

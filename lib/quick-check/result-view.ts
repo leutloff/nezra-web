@@ -20,13 +20,13 @@ export interface ResultView {
   };
 }
 
-const NO_VALUE = "–";
+export const NO_VALUE = "–";
 /** Joins value and unit, so that no line breaks between them. */
 const NO_BREAK_SPACE = "\u00a0";
 /** The end of the bar as a multiple of the grid limit. */
 const BAR_SCALE = 1.25;
 
-const LOCALES: Record<Language, string> = { de: "de-DE", en: "en-GB" };
+export const LOCALES: Record<Language, string> = { de: "de-DE", en: "en-GB" };
 
 const formats = { de: numberFormats("de"), en: numberFormats("en") };
 
@@ -63,7 +63,7 @@ export function toResultView(
   }
 
   const isLimitExceeded = result.reasons.includes("GRID_LIMIT_EXCEEDED");
-  const power = format.power.format(shownPowerKw(result.totalPowerKw, limitKw, isLimitExceeded));
+  const power = formatPower(result.totalPowerKw, limitKw, isLimitExceeded, language);
   // At the limit, a floating-point error must not end the bar before the marker.
   const barKw = isLimitExceeded ? Math.max(result.totalPowerKw, limitKw) : result.totalPowerKw;
 
@@ -86,13 +86,23 @@ export function toResultView(
   };
 }
 
-/** One decimal, but a power below the limit is never shown as the limit. */
-function shownPowerKw(powerKw: number, limitKw: number, isLimitExceeded: boolean): number {
-  const rounded = Number(powerKw.toFixed(1));
-  return !isLimitExceeded && rounded >= limitKw ? limitKw - 0.1 : rounded;
+/**
+ * One decimal, but a power below the limit is never shown as the limit. The
+ * total power and the power of the fleet both use it, so that they add up.
+ */
+export function formatPower(
+  powerKw: number,
+  limitKw: number,
+  isLimitExceeded: boolean,
+  language: Language,
+): string {
+  // Eight decimals of the tenths drop floating-point noise before the rounding.
+  const rounded = Math.round(Number((powerKw * 10).toFixed(8))) / 10;
+  const shown = !isLimitExceeded && rounded >= limitKw ? limitKw - 0.1 : rounded;
+  return formats[language].power.format(shown);
 }
 
-function formatMinutes(totalMinutes: number): string {
+export function formatMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   const parts = [];
@@ -101,6 +111,6 @@ function formatMinutes(totalMinutes: number): string {
   return parts.join(" ");
 }
 
-function withUnit(value: string, unit: string): string {
+export function withUnit(value: string, unit: string): string {
   return `${value}${NO_BREAK_SPACE}${unit}`;
 }

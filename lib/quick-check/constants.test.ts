@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 
-import { quickCheckConstants, type VehicleClass } from "./constants";
+import { quickCheckConstants, type Source, type VehicleClass } from "./constants";
 
 const { version, vehicleClasses, ...constants } = quickCheckConstants;
 
@@ -14,9 +14,24 @@ describe("constants with their source", () => {
       baseLoadKw: { value: 4, unit: "kW" },
       chargingEfficiency: { value: 0.9, unit: "ratio" },
     });
-    for (const { source } of Object.values(constants)) {
-      expect(source.trim()).not.toBe("");
-      expect(source).not.toContain("PLACEHOLDER");
+  });
+
+  test("a source with a publication names it apart from the text", () => {
+    expect(constants.chargingEfficiency.source.references).toEqual([
+      { name: "ADAC", url: expect.stringMatching(/^https:\/\/www\.adac\.de\//) },
+    ]);
+  });
+
+  test("every source is complete in both languages", () => {
+    for (const { source } of [...Object.values(constants), ...vehicleClasses]) {
+      for (const text of [source.text.de, source.text.en]) {
+        expect(text.trim()).not.toBe("");
+        expect(text).not.toMatch(/PLACEHOLDER|Product requirement|https?:|www\./);
+      }
+      for (const { name, url } of source.references) {
+        expect(name.trim()).not.toBe("");
+        expect(new URL(url).protocol).toBe("https:");
+      }
     }
   });
 });
@@ -37,21 +52,22 @@ describe("vehicle classes", () => {
       ["refrigerated-van", "Kühltransporter", "Refrigerated van", 30],
     ]);
     for (const { source } of vehicleClasses) {
-      expect(source).toMatch(/^Assumption: \S/);
-      expect(source).not.toContain("PLACEHOLDER");
+      expect(source.text.de).toMatch(/^Annahme: \S/);
+      expect(source.text.en).toMatch(/^Assumption: \S/);
     }
   });
 
   test("TC8: the type checker rejects an incomplete or unknown class", () => {
     const label = { de: "Test", en: "Test" };
+    const source: Source = { text: label, references: [] };
     // @ts-expect-error The consumption is missing.
-    const incomplete: VehicleClass = { id: "small-car", label, source: "Test" };
+    const incomplete: VehicleClass = { id: "small-car", label, source };
     const unknown: VehicleClass = {
       // @ts-expect-error The ID is unknown.
       id: "spaceship",
       label,
       consumptionKwhPer100Km: 16,
-      source: "Test",
+      source,
     };
     // `pnpm typecheck` does the check; an unused @ts-expect-error fails there.
     expect([incomplete, unknown]).toHaveLength(2);
