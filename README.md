@@ -92,7 +92,8 @@ industries, which fill the form with typical values. The result beside the form,
 GO or NO-GO, is calculated in the browser. Without Supabase, the page still
 opens, says that the industries could not be loaded and shows an empty form
 without a result until all inputs are filled in; the terminal that runs
-`pnpm dev` states the cause. The quality checks above work without it.
+`pnpm dev` states the cause. A changed check is saved in Supabase too and
+restored when the page opens again. The quality checks above work without it.
 
 ### Local stack
 
@@ -124,6 +125,20 @@ says:
 
 ```sh
 pnpm test:db
+```
+
+Run the end-to-end test. It builds the app, opens it in Chromium and saves,
+restores and deletes a check. Like the database tests, it always uses the local
+stack:
+
+```sh
+pnpm test:e2e
+```
+
+Before the first run, install Chromium for it once:
+
+```sh
+pnpm exec playwright install chromium
 ```
 
 After changing the schema with a new migration, update the generated types with
@@ -158,11 +173,13 @@ pnpm supabase link
 pnpm supabase db push --remote
 ```
 
-Switch on anonymous sign-ins, which quick checks need to tell visitors apart
-without registration: open the project's
-[sign-in settings](https://supabase.com/dashboard/project/_/auth/providers) and
-turn on "Allow anonymous sign-ins". The setting in `supabase/config.jsonc` only
-applies to the local stack.
+Leave anonymous sign-ins off until it is legally confirmed that Nezra may save
+checks: in the project's
+[sign-in settings](https://supabase.com/dashboard/project/_/auth/providers),
+"Allow anonymous sign-ins" must be off. Until then, the app calculates but says
+that it does not save. After the confirmation, turn the setting on: quick checks
+need it to tell visitors apart without registration. The setting in
+`supabase/config.jsonc` only applies to the local stack.
 
 Then put the project's URL and publishable key into `.env.local`. The dashboard
 shows both under "Connect", and the key also in the project settings under "API

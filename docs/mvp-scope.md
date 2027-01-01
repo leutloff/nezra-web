@@ -41,8 +41,14 @@ and English.
   An adjusted consumption is named as the visitor's own value. While an input is
   missing or invalid, a dash stands in place of each value that depends on the
   inputs.
-- **Saved check** (NZR-24): Loading, saving and error states, delete and start
-  again, short privacy notice
+- **Saved check** (NZR-24): Saved automatically one second after the last change
+  and restored when the page opens again, with the values of the constants of
+  that time until an input changes. The page shows that it loads or saves, that
+  the check is saved, and that loading or saving failed; the result stays
+  visible. "Delete and start again" also removes the anonymous ID from the
+  browser. A short privacy notice is always visible. Nobody is asked for
+  consent. Whether the ID needs it is open: until the legal confirmation,
+  anonymous sign-ins stay off in the hosted project, and nothing is saved there.
 
 Every text a visitor sees exists in both languages, including error messages,
 NO-GO reasons, industries, vehicle classes and the privacy notice. Interface

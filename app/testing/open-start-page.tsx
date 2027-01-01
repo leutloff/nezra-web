@@ -1,10 +1,12 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Suspense, use, useState } from "react";
 import { vi } from "vitest";
 
 import type { Industry } from "../../lib/backend/industries";
+import type { Language } from "../../lib/i18n/language";
 import { LanguageProvider } from "../language-provider";
 import { StartView } from "../start-view";
+import { backend } from "./fake-backend";
 
 type Industries = Industry[] | null;
 
@@ -58,10 +60,14 @@ export const industries = [careService, bakery, butcher, craftTrades];
 export const router = { refresh: vi.fn<() => void>() };
 
 /**
- * Opens the page in German, as on a first visit. Like in the app, refreshing
+ * Opens the page, by default in German as on a first visit. Like in the app, refreshing
  * keeps the page until the server has answered; `answer` sends that answer.
+ * Use `reopenStartPage` for a visitor who may have a saved check.
  */
-export function openStartPage(initial: Industries) {
+export function openStartPage(
+  initial: Industries,
+  { mayHaveCheck = false, language = "de" }: { mayHaveCheck?: boolean; language?: Language } = {},
+) {
   let resolve: (industries: Industries) => void = () => {};
 
   function Page() {
@@ -69,17 +75,30 @@ export function openStartPage(initial: Industries) {
     router.refresh.mockImplementation(() => {
       setRequest(new Promise((settle) => (resolve = settle)));
     });
-    return <StartView industries={request ? use(request) : initial} />;
+    return (
+      <StartView
+        industries={request ? use(request) : initial}
+        mayHaveCheck={mayHaveCheck}
+      />
+    );
   }
 
   render(
-    <LanguageProvider initialLanguage="de">
+    <LanguageProvider initialLanguage={language}>
       <Suspense>
         <Page />
       </Suspense>
     </LanguageProvider>,
   );
   return { answer: (next: Industries) => act(async () => resolve(next)) };
+}
+
+/** Opens the page again like a reload, and waits until a saved check is loaded. */
+export async function reopenStartPage(initial: Industries, language: Language = "de") {
+  cleanup();
+  const page = openStartPage(initial, { mayHaveCheck: backend.hasVisitor, language });
+  await act(async () => {});
+  return page;
 }
 
 /** Clicks a button that refreshes the page, which then waits for `answer`. */

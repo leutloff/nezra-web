@@ -1,3 +1,4 @@
+import type { Language } from "../i18n/language";
 import { quickCheckConstants, type VehicleClassId } from "./constants";
 import type { QuickCheckInput, Tour } from "./validate-input";
 
@@ -20,6 +21,9 @@ export type IndustryPreset = Pick<
   "tours" | "kmPerDay" | "vehicleCount" | "vehicleClassId"
 > & { workDays: number[] };
 
+/** The inputs as they are stored. */
+export type StoredInputs = Omit<QuickCheckInput, "workDaysPerWeek"> & { workDays: number[] };
+
 export const emptyTour: Tour = { start: "", end: "" };
 
 export const emptyFormValues: FormValues = {
@@ -39,6 +43,20 @@ export function fromIndustry(preset: IndustryPreset): FormValues {
     vehicleCount: String(preset.vehicleCount),
     vehicleClassId: preset.vehicleClassId,
     consumption: classConsumption(preset.vehicleClassId),
+  };
+}
+
+/** The inputs of a stored check, with the decimal sign of `language`. */
+export function fromStored(check: StoredInputs, language: Language): FormValues {
+  const toText = (value: number) =>
+    language === "de" ? String(value).replace(".", ",") : String(value);
+  return {
+    tours: check.tours,
+    kmPerDay: toText(check.kmPerDay),
+    workDays: check.workDays.toSorted((a, b) => a - b),
+    vehicleCount: toText(check.vehicleCount),
+    vehicleClassId: check.vehicleClassId,
+    consumption: toText(check.consumptionKwhPer100Km),
   };
 }
 

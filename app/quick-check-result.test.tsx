@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { bakery, industries, openStartPage, router, switchToEnglish } from "./testing/open-start-page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("./quick-check-actions", async () => (await import("./testing/fake-backend")).actions);
+vi.mock("../lib/backend/visitor", async () => (await import("./testing/fake-backend")).visitor);
 
 const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const DASHES = ["–", "–", "–", "–"];

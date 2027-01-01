@@ -40,13 +40,13 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
 
 ## 3. Restore
 
-- [ ] 3.1 Create the form state from a stored check: values with the decimal sign
+- [x] 3.1 Create the form state from a stored check: values with the decimal sign
   of the language, industry ID and saved constants (decisions 9, 10 and 15). Test
   one and two tours, "22,5" and "22.5", an unknown industry, industries that
   arrive later with and without this ID, and that every action that changes a
   value clears the saved constants while leaving a field does not. Verify that
   `pnpm test` passes.
-- [ ] 3.2 Add `SavedQuickCheck` and the test for a session cookie (decisions 1
+- [x] 3.2 Add `SavedQuickCheck` and the test for a session cookie (decisions 1
   to 3), with the texts for loading. Test the scenarios of "Restore the last
   check", "Show that a check is loading", "Failed loading" and "Restored result
   stays valid" from the [saving spec](specs/quick-check-saving/spec.md), both
@@ -55,26 +55,26 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
 
 ## 4. Save and delete
 
-- [ ] 4.1 Add `useSaving` and the status line (decisions 4, 5 and 14). Test with
+- [x] 4.1 Add `useSaving` and the status line (decisions 4, 5 and 14). Test with
   fake timers and fake Server Actions the scenarios of "Save automatically",
   "Save only valid inputs", "Show whether the check is saved", "Failed save" and
   "Saving not available", a change that is undone within a second, and a rejected
   promise. Verify that `pnpm test` passes.
-- [ ] 4.2 Add the button to delete with its confirmation (decisions 12 and 13).
+- [x] 4.2 Add the button to delete with its confirmation (decisions 12 and 13).
   Test all scenarios of "Delete and start again" and the focus afterwards. Verify
   that `pnpm test` passes.
-- [ ] 4.3 Add the privacy notice (decision 14). Test its statements in both
+- [x] 4.3 Add the privacy notice (decision 14). Test its statements in both
   languages, that it is there before the first save, and the scenario of "Saving
   in both languages". Verify that `pnpm test` passes, and that the periods in the
   text match the migration that deletes expired checks and the cookie of
   `@supabase/ssr`.
-- [ ] 4.4 Update "Saved check" in `docs/mvp-scope.md`: automatic saving after one
+- [x] 4.4 Update "Saved check" in `docs/mvp-scope.md`: automatic saving after one
   second, the states, restoring with the saved constants, deleting with the ID,
   and the open legal confirmation. Verify that `pnpm lint:md` passes.
 
 ## 5. End-to-end test and completion gate
 
-- [ ] 5.1 Add `@playwright/test`, its configuration, the script `test:e2e` and
+- [x] 5.1 Add `@playwright/test`, its configuration, the script `test:e2e` and
   the test of the whole flow (decision 17). Ignore the reports in git. Describe
   the command and the one-time installation of Chromium in `README.md`, state in
   its section "Hosted project" that anonymous sign-ins stay off until the legal
@@ -83,7 +83,7 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
   [backend delta](specs/managed-backend/spec.md). Verify that `pnpm test:e2e`
   passes, that it fails when restoring is disabled in the code (put it back), and
   that `pnpm test` does not run it.
-- [ ] 5.2 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`,
+- [x] 5.2 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`,
   `pnpm test:e2e` and `pnpm exec next build`, and verify that all exit with
   status zero. In a browser with the local Supabase, in both languages: change,
   reload and delete with the keyboard only; stop Supabase, change an input, start

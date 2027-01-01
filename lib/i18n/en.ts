@@ -167,6 +167,32 @@ export const en: Messages = {
       "The Quick Check does not check whether the batteries can store enough energy.",
     ],
   },
+  saving: {
+    loading: "Loading your saved check …",
+    loadingFailed:
+      "Your saved check could not be loaded. If you change something now, a new check begins.",
+    states: {
+      none: "",
+      saving: "Saving …",
+      saved: "Saved",
+      failed: "Your check could not be saved. The result is still valid.",
+      invalid: "Will be saved as soon as all inputs are valid.",
+      switchedOff: "Your check is not being saved at the moment.",
+    },
+    retry: "Try again",
+    delete: "Delete check and start again",
+    deleted: "Your check is deleted.",
+    deletingFailed: "Your check could not be deleted. Please try again.",
+    confirmation: {
+      title: "Delete your check?",
+      description:
+        "Your inputs, the result and the ID in your browser will be deleted permanently.",
+      confirm: "Delete",
+      cancel: "Keep",
+    },
+    notice:
+      "Nezra saves your changes automatically so that you can find your check again later: your inputs, the industry and the result, without your name or email address. For this, Nezra puts a random ID into your browser when it saves for the first time. With this ID, the server also stores your IP address and the identification of your browser. The check is deleted 12 months after the last change. The ID stays in your browser for at most 400 days after your last visit. With “Delete check and start again” you delete both immediately. The server keeps an ID without a check for at most 31 days.",
+  },
   errors: {
     NOT_A_NUMBER:
       "Please enter a number without a thousands separator and with at most two decimals.",

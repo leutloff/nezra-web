@@ -37,7 +37,8 @@ Guide users towards a well designed charging solution for their small fleet.
   fonts are set in `app/globals.css`. See [README.md](README.md#interface).
 - A slice is done when lint, typecheck, and tests all pass. Drive them from
   `package.json` scripts; add those scripts if they are missing. If it touches
-  `lib/backend/` or `supabase/`, `pnpm test:db` must pass too.
+  `lib/backend/` or `supabase/`, `pnpm test:db` must pass too. If it touches
+  saving or restoring a check, `pnpm test:e2e` must pass too.
 - Tests cover the spec scenarios you just shipped.
 
 ## Product

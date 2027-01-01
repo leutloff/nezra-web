@@ -25,7 +25,7 @@ test.each([
   stored.language = value;
 
   const html = renderToStaticMarkup(
-    await RootLayout({ children: <StartView industries={[]} /> }),
+    await RootLayout({ children: <StartView industries={[]} mayHaveCheck={false} /> }),
   );
 
   expect(html).toContain(`<html lang="${lang}">`);
