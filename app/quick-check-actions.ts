@@ -2,6 +2,7 @@
 
 import {
   createQuickCheck as storeQuickCheck,
+  deleteAllQuickChecks as removeAllQuickChecks,
   deleteQuickCheck as removeQuickCheck,
   readLatestQuickCheck as loadLatestQuickCheck,
   updateQuickCheck as replaceQuickCheck,
@@ -9,12 +10,13 @@ import {
   type QuickCheckStorageFailure,
   type QuickCheckValues,
 } from "../lib/backend/quick-checks";
+import { quickCheckConstants, valuesOf } from "../lib/quick-check/constants";
 import { runQuickCheck } from "../lib/quick-check/run-quick-check";
 import type { QuickCheckError } from "../lib/quick-check/validate-input";
 
 // Anyone can call these functions with any data, so every argument is unknown.
-// The inputs are those of `runQuickCheck`, plus `industryId` and with `workDays`
-// (1 for Monday to 7 for Sunday) in place of `workDaysPerWeek`.
+// The inputs are those of `runQuickCheck`, plus `industryId` (`null` for none) and
+// with `workDays` (1 for Monday to 7 for Sunday) in place of `workDaysPerWeek`.
 
 type SaveError = QuickCheckError | { field: "workDays"; code: "INVALID_WORK_DAYS" };
 
@@ -47,6 +49,11 @@ export async function deleteQuickCheck(id: unknown) {
   return removeQuickCheck(id);
 }
 
+/** Deletes all checks of the visitor permanently. Call `forgetVisitor()` in the browser afterwards. */
+export async function deleteAllQuickChecks() {
+  return removeAllQuickChecks();
+}
+
 /** Validates the inputs and calculates their result, ignoring any submitted one. */
 function evaluate(data: unknown): { ok: true; values: QuickCheckValues } | SaveFailure {
   const inputs: Record<string, unknown> =
@@ -54,7 +61,10 @@ function evaluate(data: unknown): { ok: true; values: QuickCheckValues } | SaveF
   const { industryId, workDays } = inputs;
   const validWorkDays = isWorkDays(workDays) ? workDays : undefined;
 
-  const outcome = runQuickCheck({ ...inputs, workDaysPerWeek: validWorkDays?.length });
+  const outcome = runQuickCheck(
+    { ...inputs, workDaysPerWeek: validWorkDays?.length },
+    quickCheckConstants,
+  );
   if (!outcome.ok || !validWorkDays) {
     const errors = outcome.ok ? [] : outcome.errors;
     return {
@@ -68,7 +78,8 @@ function evaluate(data: unknown): { ok: true; values: QuickCheckValues } | SaveF
     };
   }
   // The database finds out whether an industry with this ID exists.
-  if (!isId(industryId)) return { ok: false, error: "unknown_industry" };
+  // A missing ID stays an error, so that no caller drops the industry by mistake.
+  if (industryId !== null && !isId(industryId)) return { ok: false, error: "unknown_industry" };
 
   const { input, result } = outcome;
   return {
@@ -85,6 +96,7 @@ function evaluate(data: unknown): { ok: true; values: QuickCheckValues } | SaveF
       reasons: result.reasons,
       totalPowerKw: result.totalPowerKw,
       constantsVersion: result.constantsVersion,
+      constantValues: valuesOf(quickCheckConstants),
     },
   };
 }

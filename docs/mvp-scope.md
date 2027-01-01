@@ -74,9 +74,9 @@ texts come from one translation file per language.
 - **`industries`**, kept in the database (NZR-18): Unique name in German and in
   English, one or two typical tours per day, kilometers per day, work days,
   number of vehicles, vehicle class, source
-- **`quick_checks`**, kept in the database (NZR-19): Owner, industry, all
-  inputs, decision, reasons as codes, total power, version of the constants,
-  timestamps
+- **`quick_checks`**, kept in the database (NZR-19, NZR-24): Owner, industry if
+  there is one, all inputs, decision, reasons as codes, total power, version and
+  values of the constants, timestamps
 - **Constants and vehicle classes**, kept in a file in the repository (NZR-17):
   Value, unit and source, with a version; vehicle classes with a German and an
   English name

@@ -29,8 +29,9 @@ Found in the installed packages:
 - Next.js sends Server Actions of a page one after the other. A Server Component
   cannot set cookies.
 
-Names from changes that are not implemented yet can still change. Nothing was
-tried out against a running Supabase.
+Found in the local database on 2027-01-01: `auth.sessions` stores `ip` and
+`user_agent` of an anonymous session. Signing out locally deletes this row at
+once while the server is reachable; otherwise it goes together with the identity.
 
 ## Goals / Non-Goals
 
@@ -90,7 +91,8 @@ history of formulas.
    the constants for a restored check: version and values of the check, the rest
    from today. A value that differs from today gets the source "Gespeicherter
    Wert dieses Checks", because today's source would name the wrong number.
-   Result and explanation get these constants and need no change.
+   `toResultView()` and `toAssumptionsView()` already accept constants;
+   `ResultCard` and `AssumptionsDialog` only pass them on.
 9. **The state holds `savedConstants` until the first change.** `withValues()`
    and `filledFrom()` clear it. Keeping the old constants while editing was
    rejected: the server always calculates with the current ones, so screen and
@@ -152,17 +154,19 @@ history of formulas.
 - Notice, German: "Nezra speichert Ihre Änderungen automatisch, damit Sie Ihren
   Check später wiederfinden: Ihre Eingaben, die Branche und das Ergebnis, ohne
   Namen und E-Mail-Adresse. Dafür legt Nezra beim ersten Speichern eine zufällige
-  ID in Ihrem Browser ab. Der Check wird 12 Monate nach der letzten Änderung
-  gelöscht. Die ID bleibt höchstens 400 Tage nach Ihrem letzten Besuch im
-  Browser. Mit „Check löschen und neu beginnen“ löschen Sie beides sofort. Auf
+  ID in Ihrem Browser ab. Zu dieser ID speichert der Server auch Ihre IP-Adresse
+  und die Kennung Ihres Browsers. Der Check wird 12 Monate nach der letzten
+  Änderung gelöscht. Die ID bleibt höchstens 400 Tage nach Ihrem letzten Besuch
+  im Browser. Mit „Check löschen und neu beginnen“ löschen Sie beides sofort. Auf
   dem Server bleibt eine ID ohne Check höchstens 31 Tage."
 - Notice, English: "Nezra saves your changes automatically so that you can find
   your check again later: your inputs, the industry and the result, without your
   name or email address. For this, Nezra puts a random ID into your browser when
-  it saves for the first time. The check is deleted 12 months after the last
-  change. The ID stays in your browser for at most 400 days after your last
-  visit. With “Delete check and start again” you delete both immediately. The
-  server keeps an ID without a check for at most 31 days."
+  it saves for the first time. With this ID, the server also stores your IP
+  address and the identification of your browser. The check is deleted 12 months
+  after the last change. The ID stays in your browser for at most 400 days after
+  your last visit. With “Delete check and start again” you delete both
+  immediately. The server keeps an ID without a check for at most 31 days."
 
 ### Questions for the legal confirmation
 
@@ -170,8 +174,10 @@ history of formulas.
   did not ask for it.
 - Are the wording of the notice and the periods in it sufficient, and does the
   app also need a full privacy policy and an imprint?
-- Supabase Auth probably also stores the IP address and the browser name of a
-  session. Task 1.2 checks this, because the notice does not mention it.
+- Supabase Auth stores the IP address and the browser identification (user agent)
+  of each session, as task 1.2 found. The product owner decided on 2027-01-01
+  that the notice names both. Is this storage permitted, and is the wording
+  sufficient?
 
 If consent turns out to be needed, saving has to wait for it. That is a new
 change; decision 4 leaves one place where it would go.

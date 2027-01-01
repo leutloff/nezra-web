@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   createQuickCheck,
+  deleteAllQuickChecks,
   deleteQuickCheck,
   readLatestQuickCheck,
   updateQuickCheck,
@@ -47,13 +48,14 @@ const inputs = {
   consumptionKwhPer100Km: 16,
 };
 
-/** All four at once, so that the tests wait for each time limit only once. */
+/** All five at once, so that the tests wait for each time limit only once. */
 function callAllActions() {
   return Promise.all([
     createQuickCheck(inputs),
     readLatestQuickCheck(),
     updateQuickCheck(ID, inputs),
     deleteQuickCheck(ID),
+    deleteAllQuickChecks(),
   ]);
 }
 
@@ -107,10 +109,10 @@ function withValidSession(answer: RequestListener): RequestListener {
 async function expectUnavailable() {
   const startedAt = performance.now();
 
-  expect(await callAllActions()).toEqual(Array(4).fill({ ok: false, error: "unavailable" }));
+  expect(await callAllActions()).toEqual(Array(5).fill({ ok: false, error: "unavailable" }));
 
   expect(performance.now() - startedAt).toBeLessThan(6_000);
-  expect(log.match(/Accessing the quick checks failed/g)).toHaveLength(4);
+  expect(log.match(/Accessing the quick checks failed/g)).toHaveLength(5);
   expect(log).not.toContain(KEY);
   expect(log).not.toContain(ACCESS_TOKEN);
 }
@@ -131,7 +133,7 @@ describe("every action is unavailable and logs the cause when", () => {
     await expectUnavailable();
 
     expect(log).toMatch(/timeout/i);
-    expect(requests).toEqual(Array(4).fill("/auth/v1/user"));
+    expect(requests).toEqual(Array(5).fill("/auth/v1/user"));
   }, 10_000);
 
   test("the database never answers", async () => {
@@ -140,7 +142,7 @@ describe("every action is unavailable and logs the cause when", () => {
     await expectUnavailable();
 
     expect(log).toMatch(/timeout/i);
-    expect(requests.filter((url) => url.startsWith("/rest/v1/quick_checks"))).toHaveLength(4);
+    expect(requests.filter((url) => url.startsWith("/rest/v1/quick_checks"))).toHaveLength(5);
   }, 10_000);
 
   test("the database answers with an error", async () => {
@@ -165,6 +167,18 @@ test("invalid input is rejected without a request", async () => {
     error: "invalid_input",
     errors: [{ field: "vehicleCount", code: "OUT_OF_RANGE" }],
   });
+
+  expect(requests).toEqual([]);
+});
+
+test("an industry that is left out is rejected without a request", async () => {
+  await start(() => {});
+  const { industryId, ...withoutIndustry } = inputs;
+  expect(industryId).toBeDefined();
+
+  const unknown = { ok: false, error: "unknown_industry" };
+  expect(await createQuickCheck(withoutIndustry)).toEqual(unknown);
+  expect(await updateQuickCheck(ID, withoutIndustry)).toEqual(unknown);
 
   expect(requests).toEqual([]);
 });

@@ -67,13 +67,29 @@ export async function deleteQuickCheck(
   });
 }
 
+/** Deletes all checks of the visitor permanently. Succeeds without any check or identity too. */
+export async function deleteAllQuickChecks(): Promise<
+  { ok: true } | { ok: false; error: "unavailable" }
+> {
+  const answer = await asVisitor<{ ok: true }>(async (client, signal, visitorId) => {
+    await queries.deleteAllQuickChecks(client, visitorId, signal);
+    return { ok: true };
+  });
+  if (answer.ok || answer.error === "no_visitor") return { ok: true };
+  return { ok: false, error: "unavailable" };
+}
+
 /**
  * Runs `action` with the session of the current request and turns every failure
  * into an error code, after at most 5 seconds. Logs the cause of `unavailable`,
  * so that callers can answer without revealing it.
  */
 async function asVisitor<Success extends { ok: true }>(
-  action: (client: Client, signal: AbortSignal) => Promise<Success | QuickCheckStorageFailure>,
+  action: (
+    client: Client,
+    signal: AbortSignal,
+    visitorId: string,
+  ) => Promise<Success | QuickCheckStorageFailure>,
 ): Promise<Success | QuickCheckStorageFailure> {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
 
@@ -82,7 +98,7 @@ async function asVisitor<Success extends { ok: true }>(
     const { data, error } = await client.auth.getClaims();
     if (error && !isSessionRejected(error)) throw error;
     if (!data) return { ok: false, error: "no_visitor" };
-    return action(client, signal);
+    return action(client, signal, data.claims.sub);
   }
 
   try {

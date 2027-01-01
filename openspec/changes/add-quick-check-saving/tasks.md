@@ -5,12 +5,12 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
 
 ## 1. Prerequisites
 
-- [ ] 1.1 Confirm on an up-to-date main that `use-weekly-charging-window`,
+- [x] 1.1 Confirm on an up-to-date main that `use-weekly-charging-window`,
   `add-quick-check-result` and `add-quick-check-assumptions` are archived, and
   stop if one is not. If names or behavior differ from the [design](design.md),
   update the artifacts before writing code. Verify with
   `pnpm exec openspec validate add-quick-check-saving --strict`.
-- [ ] 1.2 Check in the local database which data Supabase Auth stores for an
+- [x] 1.2 Check in the local database which data Supabase Auth stores for an
   anonymous session, such as `ip` and `user_agent` in `auth.sessions`. Verify
   that "Questions for the legal confirmation" in the design states the result as
   a fact. If the notice becomes wrong or incomplete by it, ask the product owner
@@ -18,7 +18,7 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
 
 ## 2. Storage
 
-- [ ] 2.1 Add the migration for the four columns with checks, privileges and
+- [x] 2.1 Add the migration for the four columns with checks, privileges and
   trigger (decisions 6 and 7), and update the types with `pnpm db:types`. Add
   `withSavedValues()` (decision 8) and store the values in the Server Actions.
   Test the scenarios of "Create a quick check" and "Result calculated on the
@@ -28,14 +28,14 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
   different values. For "Check from before this change", rebuild the local
   database up to the previous migration, insert a check, and apply the new one.
   Verify that `pnpm test` and `pnpm test:db` pass.
-- [ ] 2.2 Accept `null` as industry (decision 11), and add the Server Action that
+- [x] 2.2 Accept `null` as industry (decision 11), and add the Server Action that
   deletes all checks and `forgetVisitor()` (decision 12). Let `ensureVisitor()`
   report switched-off sign-ins as an outcome of its own. Test the scenarios of
   "Reject invalid input", "Check without an industry", "Delete all data of a
   visitor" and "Save after deleting everything", and the new outcome with an
   answer that has the code `anonymous_provider_disabled`. Verify that `pnpm test`
   and `pnpm test:db` pass.
-- [ ] 2.3 Update `docs/mvp-scope.md`: a check can have no industry and holds the
+- [x] 2.3 Update `docs/mvp-scope.md`: a check can have no industry and holds the
   values of the constants. Verify that `pnpm lint:md` passes.
 
 ## 3. Restore

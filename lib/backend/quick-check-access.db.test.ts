@@ -30,6 +30,10 @@ const values: TablesInsert<"quick_checks"> = {
   reasons: [],
   total_power_kw: 7.5,
   constants_version: "1.0.0",
+  grid_limit_kw: 44,
+  max_charging_power_per_vehicle_kw: 11,
+  base_load_kw: 4,
+  charging_efficiency: 0.9,
 };
 
 const admin = connectAdmin();
@@ -221,8 +225,54 @@ describe("the database rejects", () => {
   });
 });
 
+describe("the database rejects as constant", () => {
+  const LIMITS = {
+    grid_limit_kw: "grid_limit_is_positive",
+    max_charging_power_per_vehicle_kw: "max_charging_power_is_positive",
+    base_load_kw: "base_load_is_not_negative",
+    charging_efficiency: "charging_efficiency_is_at_most_1",
+  };
+  const columns = Object.keys(LIMITS) as (keyof typeof LIMITS)[];
+
+  // JSON has no NaN and no Infinity, but the database reads them from a text.
+  const cases = columns.flatMap((column) => [
+    ...(column === "base_load_kw" ? [] : [[column, 0] as const]),
+    ...(column === "charging_efficiency" ? [[column, 1.01] as const] : []),
+    [column, -1] as const,
+    [column, "NaN"] as const,
+    [column, "Infinity"] as const,
+    [column, "-Infinity"] as const,
+    [column, null] as const,
+  ]);
+
+  test.each(cases)("%s = %s", async (column, value) => {
+    const change = { [column]: value } as TablesUpdate<"quick_checks">;
+    const rule = value === null ? NOT_NULL : LIMITS[column];
+
+    const inserted = await a.client.from("quick_checks").insert({ ...values, ...change });
+    const updated = await a.client.from("quick_checks").update(change).eq("id", checkOfA.id);
+
+    expect(inserted.error?.message).toContain(rule);
+    expect(updated.error?.message).toContain(rule);
+    await expectOnlyTheUnchangedCheckOfA();
+  });
+});
+
+test("a change of only a constant renews the time of the last change", async () => {
+  const { data } = await a.client
+    .from("quick_checks")
+    .update({ base_load_kw: 5 })
+    .eq("id", checkOfA.id)
+    .select()
+    .single()
+    .throwOnError();
+
+  expect(Date.parse(data.updated_at)).toBeGreaterThan(Date.parse(checkOfA.updated_at));
+});
+
 describe("the database accepts", () => {
   test.each<[string, TablesUpdate<"quick_checks">]>([
+    ["no base load and no losses", { base_load_kw: 0, charging_efficiency: 1 }],
     ["no second tour", { second_tour_start: null, second_tour_end: null }],
     ["a second tour from 16:00 to 20:00", secondTour("16:00:00", "20:00:00")],
     ["a second tour from 22:00 to 02:00", secondTour("22:00:00", "02:00:00")],

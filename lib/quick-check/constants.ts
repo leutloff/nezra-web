@@ -34,12 +34,33 @@ export interface QuickCheckConstants {
   vehicleClasses: readonly VehicleClass[];
 }
 
+/** The values of the constants, without units and sources. */
+export type ConstantValues = Record<
+  "gridLimitKw" | "maxChargingPowerPerVehicleKw" | "baseLoadKw" | "chargingEfficiency",
+  number
+>;
+
+/** What a stored check holds of the constants it was calculated with. */
+export interface SavedConstants {
+  constantsVersion: string;
+  constantValues: ConstantValues;
+}
+
 const fixedValue: Source = {
   text: { de: "Fester Wert", en: "Fixed value" },
   references: [],
 };
 
-/** Change `version` whenever a value that affects a result or the formula changes. */
+const savedValue: Source = {
+  text: { de: "Gespeicherter Wert dieses Checks", en: "Saved value of this check" },
+  references: [],
+};
+
+/**
+ * Change `version` whenever a value that affects a result or the formula changes.
+ * Stored checks keep the values but not the formula, so a change of the formula
+ * must also decide what happens to them.
+ */
 export const quickCheckConstants: QuickCheckConstants = {
   version: "2.0.0",
   gridLimitKw: { value: 44, unit: "kW", source: fixedValue },
@@ -135,3 +156,35 @@ export const quickCheckConstants: QuickCheckConstants = {
     },
   ],
 };
+
+export function valuesOf(constants: QuickCheckConstants): ConstantValues {
+  return {
+    gridLimitKw: constants.gridLimitKw.value,
+    maxChargingPowerPerVehicleKw: constants.maxChargingPowerPerVehicleKw.value,
+    baseLoadKw: constants.baseLoadKw.value,
+    chargingEfficiency: constants.chargingEfficiency.value,
+  };
+}
+
+/**
+ * `constants` with the version and the values of a stored check. A value that
+ * differs gets its own source, because the current one names another number.
+ */
+export function withSavedValues(
+  constants: QuickCheckConstants,
+  { constantsVersion, constantValues }: SavedConstants,
+): QuickCheckConstants {
+  const withValue = (id: keyof ConstantValues): Constant => {
+    const constant = constants[id];
+    const value = constantValues[id];
+    return value === constant.value ? constant : { ...constant, value, source: savedValue };
+  };
+  return {
+    ...constants,
+    version: constantsVersion,
+    gridLimitKw: withValue("gridLimitKw"),
+    maxChargingPowerPerVehicleKw: withValue("maxChargingPowerPerVehicleKw"),
+    baseLoadKw: withValue("baseLoadKw"),
+    chargingEfficiency: withValue("chargingEfficiency"),
+  };
+}

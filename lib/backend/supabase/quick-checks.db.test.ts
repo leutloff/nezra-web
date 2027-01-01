@@ -67,6 +67,12 @@ beforeEach(async () => {
     reasons: [],
     totalPowerKw: 4 + 40 / 9,
     constantsVersion: "1.0.0",
+    constantValues: {
+      gridLimitKw: 44,
+      maxChargingPowerPerVehicleKw: 11,
+      baseLoadKw: 4,
+      chargingEfficiency: 0.9,
+    },
   };
 });
 
@@ -138,6 +144,12 @@ describe("an update", () => {
       reasons: ["GRID_LIMIT_EXCEEDED"],
       totalPowerKw: 89.7,
       constantsVersion: "2.0.0",
+      constantValues: {
+        gridLimitKw: 43.5,
+        maxChargingPowerPerVehicleKw: 7.4,
+        baseLoadKw: 0,
+        chargingEfficiency: 1,
+      },
     };
 
     const after = await update(before.id, change);

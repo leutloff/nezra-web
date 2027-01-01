@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 
-import { quickCheckConstants, type Source, type VehicleClass } from "./constants";
+import {
+  quickCheckConstants,
+  valuesOf,
+  withSavedValues,
+  type Source,
+  type VehicleClass,
+} from "./constants";
 
 const { version, vehicleClasses, ...constants } = quickCheckConstants;
 
@@ -97,5 +103,31 @@ test("values change only together with the version", () => {
       "large-van": 26,
       "refrigerated-van": 30,
     },
+  });
+});
+
+describe("the constants of a stored check", () => {
+  const current = { constantsVersion: version, constantValues: valuesOf(quickCheckConstants) };
+
+  test("are the current ones while nothing has changed", () => {
+    expect(withSavedValues(quickCheckConstants, current)).toEqual(quickCheckConstants);
+  });
+
+  test("keep their version and values, and only different values get their own source", () => {
+    const saved = withSavedValues(quickCheckConstants, {
+      constantsVersion: "0.9.0",
+      constantValues: { ...current.constantValues, baseLoadKw: 10, chargingEfficiency: 0.8 },
+    });
+
+    const source = {
+      text: { de: "Gespeicherter Wert dieses Checks", en: "Saved value of this check" },
+      references: [],
+    };
+    expect(saved).toEqual({
+      ...quickCheckConstants,
+      version: "0.9.0",
+      baseLoadKw: { value: 10, unit: "kW", source },
+      chargingEfficiency: { value: 0.8, unit: "ratio", source },
+    });
   });
 });
