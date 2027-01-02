@@ -48,6 +48,12 @@ A slice is done when all three pass. `pnpm lint` checks the code and all
 Markdown files; `pnpm lint:md` checks only the Markdown. Lines wrap at 80
 characters.
 
+GitHub runs these checks for every pull request, together with `pnpm build`, the
+database tests and the end-to-end test from the section
+[Local stack](#local-stack). The workflow is
+[ci.yml](.github/workflows/ci.yml). It uses its own local Supabase and never the
+hosted project.
+
 ## Interface
 
 ### Add a text

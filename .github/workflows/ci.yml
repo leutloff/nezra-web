@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  # rebase-open-prs.yml starts this workflow for the branches it has rebased.
+  workflow_dispatch:
+
+# A newer commit makes a running check of the same pull request obsolete.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+# The ruleset protect-main refers to the names of the first two jobs. Whoever
+# renames one also changes the ruleset and the job "Report".
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the versions of pnpm and Node from package.json.
+      - name: Install pnpm, Node and the packages
+        id: install
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      # Each check also runs when an earlier one failed, to report all problems.
+      - run: pnpm lint
+      - run: pnpm typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+  supabase-tests:
+    name: Supabase tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pnpm, Node and the packages
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      # Applies all migrations to an empty database. No test needs the two
+      # excluded containers.
+      - name: Start the local Supabase
+        id: supabase
+        run: pnpm supabase start --exclude studio,postgres-meta
+      - run: pnpm test:db
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.supabase.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+
+  # GitHub does not count the jobs of a started workflow for a pull request, but
+  # it does count commit statuses. They have the names of the jobs above.
+  report:
+    name: Report
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    needs: [checks, supabase-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the results to the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CHECKS: ${{ needs.checks.result }}
+          SUPABASE_TESTS: ${{ needs.supabase-tests.result }}
+        run: |
+          report() {
+            state=failure
+            if [ "$2" = success ]; then state=success; fi
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f context="$1" -f state="$state" -f target_url="$RUN_URL" \
+              -f description="After the automatic rebase: $2"
+          }
+          report "Checks" "$CHECKS"
+          report "Supabase tests" "$SUPABASE_TESTS"

@@ -12,19 +12,20 @@ which runs no tests.
 - Add the GitHub Actions workflow `.github/workflows/ci.yml`. It runs for every
   pull request to `main` and for every push to `main`, with two parallel jobs:
   - **Checks**: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
-  - **Database tests**: start the local Supabase, then `pnpm test:db`
+  - **Supabase tests**: start the local Supabase, then `pnpm test:db` and the
+    end-to-end test `pnpm test:e2e`
+- Run the same checks after an automatic rebase, without a manual click:
+  `rebase-open-prs.yml` starts them for every branch it has rebased.
 - Add the script `pnpm build`, which is missing in `package.json`.
-- Add a test that combines frontend and backend: it opens the start page with
-  the industries from the local Supabase, chooses one and reads the result. Until
-  now, the page tests use made-up industries, and the database tests do not open
-  the page.
+- Add a test that combines frontend and backend without a browser: it opens the
+  start page with the industries from the local Supabase, changes a value, and
+  finds the check stored and restored. Until now, the page tests use a stand-in
+  for the backend, and the database tests do not open the page.
 - Describe the checks in `README.md` and `AGENTS.md`.
 
 Out of scope:
 
-- The end-to-end test in a browser. The change `add-quick-check-saving` already
-  plans it with Playwright as `pnpm test:e2e`. The [design](design.md) says how
-  the workflow picks it up and which app it tests.
+- Testing the app on Vercel. The [design](design.md) says why.
 - Deployment. Vercel keeps deploying by itself.
 - Applying migrations to the hosted Supabase project.
 
@@ -34,7 +35,7 @@ Out of scope:
 
 None. This is a tooling change with no product behavior, so `.openspec.yaml`
 sets `skip_specs: true`. The new test covers existing scenarios of
-`industry-profile`, `quick-check-form` and `quick-check-result`.
+`industry-profile`, `quick-check-result` and `quick-check-saving`.
 
 ### Modified Capabilities
 
@@ -42,12 +43,13 @@ None.
 
 ## Impact
 
-- New files `.github/workflows/ci.yml` and `app/start-page.db.test.tsx`; changes
-  in `package.json`, both Vitest configurations, `README.md` and `AGENTS.md`. No
-  application code changes and no new dependency.
+- New files `.github/workflows/ci.yml`, `app/start-page.db.test.tsx` and
+  `app/testing/browser-cookies.ts`; changes in `rebase-open-prs.yml`,
+  `package.json`, both Vitest configurations, `quick-check-actions.db.test.ts`,
+  `README.md` and `AGENTS.md`. No application code changes and no new dependency.
 - The workflow needs no secret. It never contacts the hosted Supabase project or
   Vercel.
-- After an automatic rebase, the checks wait until someone with write access
-  clicks "Approve workflows to run" in the pull request.
+- `rebase-open-prs.yml` gets the permission `actions: write` to start the
+  checks.
 - The checks block a merge only after the repository owner makes them required
   in the ruleset `protect-main`. This is a setting on GitHub, not a file.

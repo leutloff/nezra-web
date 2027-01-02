@@ -15,6 +15,8 @@ Guide users towards a well designed charging solution for their small fleet.
   commit is the one that completes the pull request.
 - After every push to `main`, a GitHub workflow rebases the open pull requests
   that have no conflicts. Fetch the branch before you continue to work on it.
+- `.github/workflows/ci.yml` runs all checks for every pull request, also after
+  an automatic rebase. Add a new check command there too.
 - When all tasks of a change are done, archive it in the same pull request. The
   archive commit is always the last commit of the pull request.
 - Mark a Linear issue as done only when its implementation is merged to `main`

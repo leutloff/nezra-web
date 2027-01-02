@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     environment: "node",
-    include: ["**/*.db.test.ts"],
+    include: ["**/*.db.test.{ts,tsx}"],
     // .claude/worktrees holds checkouts of other branches.
     exclude: [...configDefaults.exclude, ".claude/**"],
     // The files share one database, and some change or delete industries.

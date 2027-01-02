@@ -4,43 +4,46 @@ Begin only after review and approval of the [proposal](proposal.md).
 
 ## 1. Test of frontend and backend together
 
-- [ ] 1.1 Include `*.db.test.tsx` in `vitest.db.config.mts` and exclude it in
+- [x] 1.1 Include `*.db.test.tsx` in `vitest.db.config.mts` and exclude it in
   `vitest.config.mts`. Add `app/start-page.db.test.tsx` (decision 6 of the
-  [design](design.md)): the page offers the four stored industries in order;
-  choosing "Bäckerei" fills in 120 km and 3 vehicles and shows GO; 50 vehicles
-  show NO-GO with the reason. Verify that `pnpm test:db` passes, that the test
-  fails when `listIndustries()` returns an empty list (put it back), and that
-  `pnpm test` passes without Supabase and does not run the file.
+  [design](design.md)): the page offers the stored industries in order; choosing
+  "Bäckerei" fills in 120 km and 3 vehicles and shows GO; 50 vehicles show NO-GO,
+  are stored with the same decision, and are there again when the page is opened
+  again. Verify that `pnpm test:db` passes, that the test fails when
+  `listIndustries()` returns an empty list and when restoring is disabled (put
+  both back), and that `pnpm test` does not run the file.
 
 ## 2. Workflow
 
-- [ ] 2.1 Add the script `build` (`next build`) to `package.json`. Verify that
+- [x] 2.1 Add the script `build` (`next build`) to `package.json`. Verify that
   `pnpm build` exits with status zero without Supabase settings.
-- [ ] 2.2 Add `.github/workflows/ci.yml` with the jobs "Checks" and "Database
-  tests" (decisions 1 to 5). Verify with actionlint, and that every command of
-  the workflow passes locally on a fresh clone.
-- [ ] 2.3 Describe in `README.md` what runs for a pull request and how to run the
-  same commands locally, including `pnpm build`. Add to `AGENTS.md` that a new
-  check command also belongs into `ci.yml`, and that the checks need an approval
-  after an automatic rebase. Verify that `pnpm lint:md` passes.
+- [x] 2.2 Add `.github/workflows/ci.yml` with the jobs "Checks" and "Supabase
+  tests" (decisions 1 to 5 and 8). Verify with actionlint, and that every command
+  of the workflow passes locally on a fresh clone.
+- [x] 2.3 Add the job "Report" and let `rebase-open-prs.yml` start the checks
+  (decision 7). Verify with actionlint, and by running both scripts with a stub
+  for `gh`: a rebased branch starts the checks only after its commit has changed;
+  a conflict, an up-to-date branch and a failed rebase start none; a start that
+  fails does not stop the remaining pull requests but fails the run; and a failed
+  job is reported as a failure.
+- [x] 2.4 Describe in `README.md` what runs for a pull request, and name the
+  workflow in `AGENTS.md`. Verify that `pnpm lint:md` passes.
 
 ## 3. Completion gate
 
-- [ ] 3.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`,
-  `pnpm build` and `pnpm exec openspec validate --all --strict`. Verify that each
-  exits with status zero.
-- [ ] 3.2 Open the pull request. Verify that both jobs run and pass there, and
-  that the log of "Database tests" shows the new test.
+- [x] 3.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`,
+  `pnpm test:e2e`, `pnpm build` and
+  `pnpm exec openspec validate --all --strict`. Verify that each exits with
+  status zero.
+- [ ] 3.2 Open the pull request. Verify that "Checks" and "Supabase tests" run
+  and pass there, that "Report" is skipped, and that the log shows the new test
+  and the end-to-end test.
 
 ## Workflow follow-up
 
 - Archive the change in the last commit of the implementation pull request.
-- After the merge, the repository owner adds "Checks" and "Database tests" as
-  required status checks to the ruleset `protect-main`. Not before: a pull
-  request without `ci.yml` could then no longer be merged.
-- Afterwards, check with a pull request that has a failing test that GitHub
-  blocks the merge, and close it.
-- After the next automatic rebase, check that the run waits for the approval and
-  that the checks count after it.
-- If `add-quick-check-saving` is merged first, add `pnpm test:e2e` to the job
-  "Database tests" here. Otherwise, that change adds it.
+- After the merge, the repository owner adds "Checks" and "Supabase tests" as
+  required status checks to the ruleset `protect-main`, with any source. Not
+  before: a pull request without `ci.yml` could then no longer be merged.
+- After the next automatic rebase of an open pull request, check that the checks
+  start without a click and that both statuses appear in the pull request.

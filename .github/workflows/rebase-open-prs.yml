@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -24,13 +25,38 @@ jobs:
         run: |
           # The token cannot push to forks, so their PRs are left out.
           prs=$(gh pr list --base main --state open --limit 500 \
-            --json number,isCrossRepository \
-            --jq '.[] | select(.isCrossRepository | not) | .number')
+            --json number,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not)
+              | "\(.number):\(.headRefOid)"')
+
+          # GitHub would let the checks wait for a manual approval, because
+          # GITHUB_TOKEN pushed the rebased branch. Starting them here avoids
+          # this. They run for the latest commit of the branch, so wait until it
+          # is no longer the old one.
+          start_checks() {
+            local pr=$1 old_head=$2 head
+            for _ in {1..15}; do
+              head=$(gh pr view "$pr" --json headRefOid,headRefName \
+                --jq '"\(.headRefOid) \(.headRefName)"') || head=""
+              if [ -n "$head" ] && [ "${head%% *}" != "$old_head" ]; then
+                gh workflow run ci.yml --ref "${head#* }"
+                return
+              fi
+              sleep 2
+            done
+            return 1
+          }
 
           failed=0
-          for pr in $prs; do
+          for entry in $prs; do
+            pr=${entry%%:*}
             if output=$(gh pr update-branch "$pr" --rebase 2>&1); then
               echo "PR #$pr: $output"
+              if grep -q "already up-to-date" <<< "$output"; then continue; fi
+              if ! start_checks "$pr" "${entry#*:}"; then
+                echo "::error::Could not start the checks of PR #$pr"
+                failed=1
+              fi
             elif grep -qi conflict <<< "$output"; then
               echo "::warning::PR #$pr has conflicts, rebase it manually"
             else

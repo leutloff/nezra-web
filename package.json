@@ -15,6 +15,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "build": "next build",
     "lint": "pnpm lint:code && pnpm lint:md",
     "lint:code": "eslint . --max-warnings 0",
     "lint:md": "markdownlint-cli2",
