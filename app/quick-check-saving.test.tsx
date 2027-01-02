@@ -76,7 +76,7 @@ const saves = () =>
   actions.createQuickCheck.mock.calls.length + actions.updateQuickCheck.mock.calls.length;
 
 /** Makes the next call of an action wait until the returned function is called. */
-function holdNext(name: "createQuickCheck" | "updateQuickCheck" | "readLatestQuickCheck") {
+function holdNext(name: keyof typeof actions) {
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   const mock = actions[name] as Mock<(...args: unknown[]) => Promise<unknown>>;
@@ -782,6 +782,24 @@ describe("deleting the check", () => {
 
     expect(backend).toMatchObject({ checks: [], hasVisitor: false });
     expect(screen.getByText(DELETED)).toBeDefined();
+  });
+
+  test("stores no change made meanwhile when only the identity could not be removed", async () => {
+    await openSaved();
+    visitor.forgetVisitor.mockResolvedValueOnce({ ok: false, error: "unavailable" });
+    const finish = holdNext("deleteAllQuickChecks");
+    click(DELETE);
+    await confirm();
+
+    type(count(), "4");
+    await finish();
+    await wait(60_000);
+    expect(screen.getByRole("alert").textContent).toBe(DELETING_FAILED);
+    expect(backend.checks).toEqual([]);
+
+    type(count(), "5");
+    await wait(1_000);
+    expect(backend.checks).toMatchObject([{ vehicleCount: 5 }]);
   });
 
   test("is not offered when saving failed before there was an identity", async () => {

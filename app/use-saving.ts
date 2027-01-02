@@ -78,6 +78,8 @@ export function useSaving({
   const creationKey = useRef<string | null>(null);
   const runningSave = useRef<Promise<void>>(Promise.resolve());
   const dueAt = useRef(0);
+  /** For `deleteCheck`, during which the inputs can change. */
+  const latestKey = useRef(key);
 
   // Industries that arrive later can fill the form without the visitor.
   if (!isChanged && progress.storedKey !== key) setProgress({ ...progress, storedKey: key });
@@ -126,6 +128,7 @@ export function useSaving({
 
   useEffect(() => {
     dueAt.current = Date.now() + SAVE_DELAY_MS;
+    latestKey.current = key;
   }, [key]);
 
   useEffect(() => {
@@ -154,11 +157,12 @@ export function useSaving({
     }
     if (isCheckDeleted) {
       // Only the next change may store a check again.
+      const storedKey = latestKey.current;
       setProgress((current) => ({
         ...current,
         checkId: null,
         mayBeStored: false,
-        storedKey: key,
+        storedKey,
         failedKey: null,
       }));
     }

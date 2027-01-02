@@ -283,6 +283,12 @@ is deleted. Nothing is saved again before the next change.
   stay
 - **AND** the visitor can try again
 
+#### Scenario: Change during a deletion that fails halfway
+
+- **GIVEN** the visitor changes an input while the deletion is running
+- **WHEN** the checks are deleted, but the identity cannot be removed
+- **THEN** no check is stored before the next change
+
 #### Scenario: Delete after a lost answer
 
 - **GIVEN** the backend stored the first check, but its answer was lost

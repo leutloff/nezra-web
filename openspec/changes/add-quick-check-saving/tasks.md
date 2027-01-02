@@ -110,6 +110,10 @@ Begin only after review and approval of the [proposal](proposal.md). Tasks 1.2,
   button stays hidden when saving failed before there was an identity. Verify that
   `pnpm test` and `pnpm test:e2e` pass.
 
+- [x] 6.4 Store nothing that changed during a deletion that failed halfway. Test
+  the scenario "Change during a deletion that fails halfway". Verify that
+  `pnpm test` and `pnpm test:e2e` pass.
+
 ## Workflow follow-up
 
 - Archive the change in the last commit of the implementation pull request.
