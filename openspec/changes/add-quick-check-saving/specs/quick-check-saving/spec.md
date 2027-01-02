@@ -248,10 +248,10 @@ constants apply.
 
 ### Requirement: Delete and start again
 
-Once a check is saved, the page SHALL offer to delete it. After a confirmation,
-all data of the visitor is deleted, the form starts as for a new visitor, and
-the page says that the check is deleted. Nothing is saved again before the next
-change.
+Once a check is saved, or may be saved because the answer to a save was lost, the
+page SHALL offer to delete it. After a confirmation, all data of the visitor is
+deleted, the form starts as for a new visitor, and the page says that the check
+is deleted. Nothing is saved again before the next change.
 
 #### Scenario: Confirm
 
@@ -282,6 +282,12 @@ change.
 - **THEN** the page says that the check could not be deleted, and the inputs
   stay
 - **AND** the visitor can try again
+
+#### Scenario: Delete after a lost answer
+
+- **GIVEN** the backend stored the first check, but its answer was lost
+- **WHEN** the visitor deletes the check
+- **THEN** no check of the visitor is stored any more
 
 #### Scenario: Nothing saved
 

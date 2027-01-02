@@ -140,6 +140,10 @@ history of formulas.
     accepts no more, because "1.000" must not become 1. App and database both
     check it.
 
+21. **After a failed save, the delete button also shows when a check may exist.**
+    This is so once the request to store the check was sent. Before, there is no
+    check, and the button stays hidden.
+
 ### Texts
 
 - Loading: "Ihr gespeicherter Check wird geladen …" / "Loading your saved

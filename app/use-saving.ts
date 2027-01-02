@@ -14,7 +14,7 @@ export interface Saving {
   /** Whether `retry` is running. */
   isRetrying: boolean;
   retry: () => void;
-  /** Whether there is a check to delete. */
+  /** Whether there is a check to delete, or may be one after a failed save. */
   canDelete: boolean;
   isDeleting: boolean;
   deletingFailed: boolean;
@@ -29,6 +29,8 @@ const SAVE_DELAY_MS = 1_000;
 interface Progress {
   /** The check that the next save updates, `null` to create one. */
   checkId: string | null;
+  /** Whether a failed save may have stored a check, because its answer was lost. */
+  mayBeStored: boolean;
   /**
    * What is stored or, before the first save, what the form opened with.
    * `null` after a failure: the backend may or may not have stored the inputs.
@@ -63,6 +65,7 @@ export function useSaving({
   const key = inputs && toKey(inputs, constantsVersion);
   const [progress, setProgress] = useState<Progress>({
     checkId: savedCheckId,
+    mayBeStored: false,
     storedKey: key,
     failedKey: null,
     isSwitchedOff: false,
@@ -105,7 +108,12 @@ export function useSaving({
           case "saved":
             return { ...current, checkId: outcome.checkId, storedKey: savedKey, failedKey: null };
           case "failed":
-            return { ...current, storedKey: null, failedKey: savedKey };
+            return {
+              ...current,
+              mayBeStored: current.mayBeStored || outcome.mayBeStored,
+              storedKey: null,
+              failedKey: savedKey,
+            };
           case "switchedOff":
             return { ...current, isSwitchedOff: true };
         }
@@ -146,7 +154,13 @@ export function useSaving({
     }
     if (isCheckDeleted) {
       // Only the next change may store a check again.
-      setProgress((current) => ({ ...current, checkId: null, storedKey: key, failedKey: null }));
+      setProgress((current) => ({
+        ...current,
+        checkId: null,
+        mayBeStored: false,
+        storedKey: key,
+        failedKey: null,
+      }));
     }
     setDeletingFailed(true);
     setIsDeleting(false);
@@ -165,7 +179,7 @@ export function useSaving({
     state: currentState(),
     isRetrying,
     retry,
-    canDelete: progress.checkId !== null || deletingFailed,
+    canDelete: progress.checkId !== null || progress.mayBeStored || deletingFailed,
     isDeleting,
     deletingFailed,
     deleteCheck,
@@ -189,7 +203,11 @@ function toKey(inputs: SavedInputs, constantsVersion: string): string {
 type SaveOutcome = {
   /** What was sent last, without the industry if it does not exist any more. */
   inputs: SavedInputs;
-} & ({ result: "saved"; checkId: string } | { result: "failed" | "switchedOff" });
+} & (
+  | { result: "saved"; checkId: string }
+  | { result: "failed"; mayBeStored: boolean }
+  | { result: "switchedOff" }
+);
 
 /** Creates the identity if needed and stores the inputs. Never rejects. */
 async function save(
@@ -198,12 +216,16 @@ async function save(
   creationKey: string,
 ): Promise<SaveOutcome> {
   let sent = inputs;
+  let mayBeStored = false;
   try {
     const visitor = await ensureVisitor();
     if (!visitor.ok) {
-      return { inputs, result: visitor.error === "switched_off" ? "switchedOff" : "failed" };
+      return visitor.error === "switched_off"
+        ? { inputs, result: "switchedOff" }
+        : { inputs, result: "failed", mayBeStored };
     }
 
+    mayBeStored = true;
     let answer = await store(sent, checkId, creationKey);
     if (!answer.ok && answer.error === "unknown_industry") {
       sent = { ...inputs, industryId: null };
@@ -213,7 +235,7 @@ async function save(
   } catch (error) {
     console.error("Saving the check failed:", error);
   }
-  return { inputs: sent, result: "failed" };
+  return { inputs: sent, result: "failed", mayBeStored };
 }
 
 /** Updates the check, or creates a new one if it was deleted elsewhere. */

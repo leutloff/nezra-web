@@ -765,6 +765,35 @@ describe("deleting the check", () => {
     expect(screen.getByText(DELETED)).toBeDefined();
   });
 
+  test("is possible after a first save whose answer was lost", async () => {
+    openStartPage(industries);
+    const store = actions.createQuickCheck.getMockImplementation()!;
+    actions.createQuickCheck.mockImplementationOnce(async (...args) => {
+      await store(...args);
+      throw new Error("connection lost");
+    });
+    type(count(), "3");
+    await wait(1_000);
+    expect(status()).toBe(FAILED);
+    expect(backend.checks).toHaveLength(1);
+
+    click(DELETE);
+    await confirm();
+
+    expect(backend).toMatchObject({ checks: [], hasVisitor: false });
+    expect(screen.getByText(DELETED)).toBeDefined();
+  });
+
+  test("is not offered when saving failed before there was an identity", async () => {
+    openStartPage(industries);
+    backend.isReachable = false;
+    type(count(), "3");
+    await wait(1_000);
+
+    expect(status()).toBe(FAILED);
+    expect(queryButton(DELETE)).toBeNull();
+  });
+
   test("is not offered while nothing is saved", () => {
     openStartPage(industries);
 
