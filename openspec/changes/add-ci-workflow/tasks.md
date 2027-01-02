@@ -23,9 +23,10 @@ Begin only after review and approval of the [proposal](proposal.md).
 - [x] 2.3 Add the job "Report" and let `rebase-open-prs.yml` start the checks
   (decision 7). Verify with actionlint, and by running both scripts with a stub
   for `gh`: a rebased branch starts the checks only after its commit has changed;
-  a conflict, an up-to-date branch and a failed rebase start none; a start that
-  fails does not stop the remaining pull requests but fails the run; and a failed
-  job is reported as a failure.
+  a conflict, an up-to-date branch with checks and a failed rebase start none; a
+  start that fails does not stop the remaining pull requests but fails the run,
+  and running the workflow again starts the missing checks; and a failed job is
+  reported as a failure.
 - [x] 2.4 Describe in `README.md` what runs for a pull request, and name the
   workflow in `AGENTS.md`. Verify that `pnpm lint:md` passes.
 

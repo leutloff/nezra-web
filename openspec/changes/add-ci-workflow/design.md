@@ -90,8 +90,9 @@ on several operating systems or Node versions.
   [tasks](tasks.md).
 - [GitHub still shows the waiting `pull_request` run with its button after a
   rebase] → It can be ignored. The statuses decide.
-- [The checks do not start after a rebase] → The rebase workflow fails visibly,
-  and a required check without a result blocks the merge, so nothing is merged
+- [The checks do not start after a rebase] → The rebase workflow fails visibly.
+  Running it again starts the checks of every up-to-date branch that has none. A
+  required check without a result blocks the merge, so nothing is merged
   untested.
 - [A pinned action gets old] → Accepted for two actions. Automatic updates can be
   a separate change.

@@ -47,13 +47,30 @@ jobs:
             return 1
           }
 
+          # Whether the checks ran or are running for a commit. A run that waits
+          # for an approval does not count.
+          has_checks() {
+            local runs
+            runs=$(gh run list --workflow ci.yml --commit "$1" \
+              --json status,conclusion \
+              --jq 'map(select(.status != "action_required"
+                and .conclusion != "action_required")) | length') \
+              && [ "$runs" -gt 0 ]
+          }
+
           failed=0
           for entry in $prs; do
             pr=${entry%%:*}
+            old_head=${entry#*:}
             if output=$(gh pr update-branch "$pr" --rebase 2>&1); then
               echo "PR #$pr: $output"
-              if grep -q "already up-to-date" <<< "$output"; then continue; fi
-              if ! start_checks "$pr" "${entry#*:}"; then
+              if grep -q "already up-to-date" <<< "$output"; then
+                if has_checks "$old_head"; then continue; fi
+                # An earlier run rebased the branch, but could not start the
+                # checks. There is no new commit to wait for.
+                old_head=""
+              fi
+              if ! start_checks "$pr" "$old_head"; then
                 echo "::error::Could not start the checks of PR #$pr"
                 failed=1
               fi
