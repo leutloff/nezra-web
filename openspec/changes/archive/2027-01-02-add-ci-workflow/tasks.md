@@ -36,7 +36,7 @@ Begin only after review and approval of the [proposal](proposal.md).
   `pnpm test:e2e`, `pnpm build` and
   `pnpm exec openspec validate --all --strict`. Verify that each exits with
   status zero.
-- [ ] 3.2 Open the pull request. Verify that "Checks" and "Supabase tests" run
+- [x] 3.2 Open the pull request. Verify that "Checks" and "Supabase tests" run
   and pass there, that "Report" is skipped, and that the log shows the new test
   and the end-to-end test.
 
