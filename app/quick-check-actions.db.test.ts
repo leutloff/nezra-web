@@ -15,16 +15,9 @@ import {
   readLatestQuickCheck,
   updateQuickCheck,
 } from "./quick-check-actions";
+import { switchBrowser } from "./testing/browser-cookies";
 
-// The browser's cookies are the cookies of the request, as in the real app.
-vi.mock("next/headers", () => ({
-  cookies: async () => ({
-    getAll: () => browserCookies(),
-    set: (name: string, value: string, options: { maxAge?: number } = {}) => {
-      document.cookie = `${name}=${value}; path=/; max-age=${options.maxAge ?? 3600}`;
-    },
-  }),
-}));
+vi.mock("next/headers", async () => (await import("./testing/browser-cookies")).headers);
 
 const FIRST_TOUR = { start: "06:00", end: "10:00" };
 const SECOND_TOUR = { start: "16:00", end: "20:00" };
@@ -76,26 +69,6 @@ afterEach(async () => {
   switchBrowser("");
   for (const { id } of await newUsers()) await admin.auth.admin.deleteUser(id);
 });
-
-function browserCookies() {
-  return document.cookie
-    .split("; ")
-    .filter(Boolean)
-    .map((cookie) => {
-      const separator = cookie.indexOf("=");
-      return { name: cookie.slice(0, separator), value: cookie.slice(separator + 1) };
-    });
-}
-
-/** Replaces all cookies and returns the ones of the previous browser. */
-function switchBrowser(cookies: string): string {
-  const previous = document.cookie;
-  for (const { name } of browserCookies()) document.cookie = `${name}=; path=/; max-age=0`;
-  for (const cookie of cookies.split("; ").filter(Boolean)) {
-    document.cookie = `${cookie}; path=/; max-age=3600`;
-  }
-  return previous;
-}
 
 async function users() {
   const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
