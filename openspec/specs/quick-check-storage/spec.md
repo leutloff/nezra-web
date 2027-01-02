@@ -13,7 +13,7 @@ while nobody else can see or change them.
 The app SHALL recognize a visitor by an anonymous identity kept in the visitor's
 browser, without login, name or email address. The identity MUST be created only
 when the visitor saves a check for the first time, and later saves in the same
-browser MUST reuse it.
+browser MUST reuse it until the visitor deletes their data.
 
 #### Scenario: First save
 
@@ -35,13 +35,19 @@ browser MUST reuse it.
 - **THEN** the answer is that no check exists
 - **AND** no identity is created
 
+#### Scenario: Save after deleting everything
+
+- **GIVEN** a visitor who has deleted their data
+- **WHEN** the same browser saves a check
+- **THEN** a new identity is created and the check belongs to it
+
 ### Requirement: Create a quick check
 
-The app SHALL store a new check with its owner, industry, start and end of one
-or two tours, kilometers per day, selected weekdays, number of vehicles, vehicle
-class, consumption, decision, reasons, total power, version of the constants,
-and the times of creation and last change. It MUST return the stored check with
-its ID.
+The app SHALL store a new check with its owner, industry if there is one, start
+and end of one or two tours, kilometers per day, selected weekdays, number of
+vehicles, vehicle class, consumption, decision, reasons, total power, version and
+values of the constants, and the times of creation and last change. It MUST
+return the stored check with its ID.
 
 #### Scenario: Store a check
 
@@ -52,7 +58,9 @@ its ID.
 - **THEN** one check with exactly these inputs and no second tour is stored for
   this visitor
 - **AND** its decision is GO with no reasons and a total power of about 7.39 kW
-- **AND** it names the version of the constants used
+- **AND** it names the version of the constants used and their values: a grid
+  limit of 44 kW, 11 kW per vehicle, a base load of 4 kW and an efficiency of
+  90 %
 
 #### Scenario: Store a check with two tours
 
@@ -75,8 +83,8 @@ its ID.
 
 When a check is created or updated through the app, the server SHALL calculate
 decision, reasons and total power from the submitted inputs with the current
-constants, and store them together with the inputs in one step. It MUST ignore
-any result sent by the browser.
+constants, and store them together with the inputs and the values of these
+constants in one step. It MUST ignore any result or constant sent by the browser.
 
 #### Scenario: Browser sends a different result
 
@@ -89,16 +97,35 @@ any result sent by the browser.
 
 - **GIVEN** a check stored with an earlier version of the constants
 - **WHEN** the visitor reads it after the constants have changed
-- **THEN** it still shows its stored result and the earlier version
-- **AND** the next update recalculates it and stores the current version
+- **THEN** it still shows its stored result, the earlier version and the earlier
+  values of the constants
+- **AND** calculating its inputs with these values gives the stored result
+- **AND** the next update recalculates it and stores the current version and
+  values
+
+#### Scenario: Browser sends different constants
+
+- **GIVEN** inputs whose calculated decision is NO-GO because the grid limit is
+  exceeded
+- **WHEN** a request to save them also contains a grid limit of 100 kW
+- **THEN** the stored decision is NO-GO and the stored grid limit is 44 kW
+
+#### Scenario: Check from before this change
+
+- **GIVEN** a check that was stored without the values of the constants
+- **WHEN** the database is updated
+- **THEN** the check has the values that applied until then: 44 kW, 11 kW, 4 kW
+  and 90 %
+- **AND** the time of its last change is the same as before
 
 ### Requirement: Reject invalid input
 
 The app MUST reject a create or update whose inputs the calculation does not
-accept, whose weekdays are empty, repeated or unknown, or whose industry does
-not exist. It MUST say what is wrong and leave the stored checks unchanged. The
-database itself MUST reject inputs outside the same limits, even when a request
-bypasses the app.
+accept, whose weekdays are empty, repeated or unknown, or that names an industry
+that does not exist. It MUST also reject kilometers or a consumption with more
+than two decimals, because the form could not restore them. It MUST say what is
+wrong and leave the stored checks unchanged. The database itself MUST reject
+inputs outside the same limits, even when a request bypasses the app.
 
 #### Scenario: Invalid value on create
 
@@ -113,6 +140,13 @@ bypasses the app.
 - **WHEN** the visitor updates it without any weekday
 - **THEN** the update fails with an error that names the weekdays
 - **AND** the stored check is unchanged
+
+#### Scenario: Too many decimals
+
+- **GIVEN** a visitor without checks
+- **WHEN** a request saves a check with 80.125 km per day
+- **THEN** the save fails with an error that names the kilometers
+- **AND** no check is stored
 
 #### Scenario: Second tour without a break
 
@@ -134,6 +168,14 @@ bypasses the app.
 
 - **GIVEN** a visitor without checks
 - **WHEN** the visitor saves a check for an industry that does not exist
+- **THEN** the save fails with an error that names the industry
+- **AND** no check is stored
+
+#### Scenario: Industry left out
+
+- **GIVEN** a visitor without checks
+- **WHEN** a request to save a check neither names an industry nor states that
+  there is none
 - **THEN** the save fails with an error that names the industry
 - **AND** no check is stored
 
@@ -272,3 +314,71 @@ than 30 days old and has no checks. An identity with checks MUST be kept.
   check, and 29 days old without checks
 - **WHEN** the daily cleanup runs
 - **THEN** only the first identity is deleted
+
+### Requirement: One check per creation
+
+A visitor SHALL be able to repeat a request to create a check when its answer was
+lost. The app MUST then change the check that exists and MUST NOT store a second
+one.
+
+#### Scenario: Repeat a request whose answer was lost
+
+- **GIVEN** a check was stored, but the browser did not get the answer
+- **WHEN** the browser repeats the request with 4 vehicles
+- **THEN** the visitor has one check, with 4 vehicles
+
+#### Scenario: Two visitors use the same key for a request
+
+- **GIVEN** a stored check of visitor A
+- **WHEN** visitor B creates a check with the key of A's request
+- **THEN** B gets a check of their own, and A's check is unchanged
+
+### Requirement: Check without an industry
+
+A check SHALL be able to have no industry, because an industry only provides
+typical values. Creating and updating MUST accept the explicit statement that
+there is none.
+
+#### Scenario: Create without an industry
+
+- **GIVEN** a visitor who filled in the form by hand
+- **WHEN** they save a check without an industry
+- **THEN** the check is stored with all inputs and its result, and reading it
+  returns no industry
+
+#### Scenario: Update after the industry was deleted
+
+- **GIVEN** a stored check whose industry an admin has deleted
+- **WHEN** the visitor updates it to 4 vehicles without an industry
+- **THEN** the same check has 4 vehicles and no industry
+
+#### Scenario: Add and remove the industry
+
+- **GIVEN** a stored check without an industry
+- **WHEN** the visitor updates it with "Bakery" and then again without one
+- **THEN** the check first belongs to "Bakery" and then to no industry
+
+### Requirement: Delete all data of a visitor
+
+The app SHALL delete all checks of the current visitor permanently on request and
+then remove the identity from the browser. It MUST NOT touch checks of other
+visitors. Without any check or identity, the request MUST succeed too.
+
+#### Scenario: Delete all of several checks
+
+- **GIVEN** visitor A with two checks and visitor B with one
+- **WHEN** A deletes all their data
+- **THEN** both checks of A are gone and the check of B is unchanged
+- **AND** the browser of A holds no identity
+
+#### Scenario: Nothing to delete
+
+- **GIVEN** a browser without an identity
+- **WHEN** it requests to delete all data
+- **THEN** the request succeeds and no identity is created
+
+#### Scenario: Backend unreachable
+
+- **GIVEN** a visitor with a check, and a backend that does not respond
+- **WHEN** the visitor deletes all their data
+- **THEN** the request fails and the browser still holds the identity
