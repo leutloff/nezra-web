@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 
+import type { QuickCheckConstants } from "../lib/quick-check/constants";
 import type { QuickCheckResult } from "../lib/quick-check/run-quick-check";
 import { toResultView, type ResultView } from "../lib/quick-check/result-view";
 import { DecisionBadge } from "./decision-badge";
@@ -12,15 +13,18 @@ import { useLanguage } from "./language-provider";
 /** The answer of the Quick Check. `result` is `null` while an input is missing or invalid. */
 export function ResultCard({
   result,
+  constants,
   children,
 }: {
   result: QuickCheckResult | null;
+  /** The constants of `result`. */
+  constants?: QuickCheckConstants;
   /** Stands below the values. */
   children?: ReactNode;
 }) {
   const { language, t } = useLanguage();
   const headingId = useId();
-  const view = toResultView(result, language);
+  const view = toResultView(result, language, constants);
   const decision = result?.decision ?? "NONE";
 
   return (

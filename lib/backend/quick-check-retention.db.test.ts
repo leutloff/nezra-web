@@ -36,9 +36,11 @@ async function insertCheck(ownerId: string, updatedAt = "now()"): Promise<string
   const { rows } = await database.query(
     `insert into public.quick_checks (
        owner_id, tour_start, tour_end, km_per_day, work_days, vehicle_count, vehicle_class,
-       consumption_kwh_per_100_km, decision, reasons, total_power_kw, constants_version, updated_at
+       consumption_kwh_per_100_km, decision, reasons, total_power_kw, constants_version, grid_limit_kw,
+       max_charging_power_per_vehicle_kw, base_load_kw, charging_efficiency, updated_at
      ) values (
-       $1, '06:00', '10:00', 80, '{1}', 1, 'small-car', 16, 'GO', '{}', 5, '1.0.0', ${updatedAt}
+       $1, '06:00', '10:00', 80, '{1}', 1, 'small-car', 16, 'GO', '{}', 5, '1.0.0', 44, 11, 4, 0.9,
+       ${updatedAt}
      ) returning id`,
     [ownerId],
   );

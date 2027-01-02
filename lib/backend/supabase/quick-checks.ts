@@ -1,14 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { VehicleClassId } from "../../quick-check/constants";
+import type { SavedConstants, VehicleClassId } from "../../quick-check/constants";
 import type { QuickCheckReason, QuickCheckResult } from "../../quick-check/run-quick-check";
 import type { Tour } from "../../quick-check/validate-input";
 import type { Database, Tables } from "./database.types";
 import { toTours } from "./tours";
 
-/** What the app stores: the inputs and the result calculated from them. */
-export interface QuickCheckValues {
-  /** `null` only when read: the industry was deleted. */
+/** What the app stores: the inputs, the result calculated from them and the constants used. */
+export interface QuickCheckValues extends SavedConstants {
+  /** `null` without an industry, also after it was deleted. */
   industryId: number | null;
   /** One or two tours per day. */
   tours: Tour[];
@@ -22,7 +22,6 @@ export interface QuickCheckValues {
   reasons: QuickCheckReason[];
   /** Not rounded, but Supabase returns numbers with only 15 significant digits. */
   totalPowerKw: number;
-  constantsVersion: string;
 }
 
 export interface StoredQuickCheck extends QuickCheckValues {
@@ -37,14 +36,19 @@ type Client = SupabaseClient<Database>;
 // Row level security limits every query to the checks of the client's visitor.
 // The functions throw the error of a failed request.
 
+/** Replaces the values instead if the visitor already has a check with this key. */
 export async function createQuickCheck(
   client: Client,
+  creationKey: string,
   values: QuickCheckValues,
   signal: AbortSignal,
 ): Promise<StoredQuickCheck> {
   const { data } = await client
     .from("quick_checks")
-    .insert(toColumns(values))
+    .upsert(
+      { ...toColumns(values), creation_key: creationKey },
+      { onConflict: "owner_id,creation_key" },
+    )
     .select()
     .abortSignal(signal)
     .single()
@@ -105,6 +109,20 @@ export async function deleteQuickCheck(
   return data !== null;
 }
 
+/** Deletes every check of the given owner. */
+export async function deleteAllQuickChecks(
+  client: Client,
+  ownerId: string,
+  signal: AbortSignal,
+): Promise<void> {
+  await client
+    .from("quick_checks")
+    .delete()
+    .eq("owner_id", ownerId)
+    .abortSignal(signal)
+    .throwOnError();
+}
+
 function toColumns(values: QuickCheckValues) {
   const [tour, secondTour] = values.tours;
   return {
@@ -123,6 +141,10 @@ function toColumns(values: QuickCheckValues) {
     reasons: values.reasons,
     total_power_kw: values.totalPowerKw,
     constants_version: values.constantsVersion,
+    grid_limit_kw: values.constantValues.gridLimitKw,
+    max_charging_power_per_vehicle_kw: values.constantValues.maxChargingPowerPerVehicleKw,
+    base_load_kw: values.constantValues.baseLoadKw,
+    charging_efficiency: values.constantValues.chargingEfficiency,
   };
 }
 
@@ -142,6 +164,12 @@ function fromRow(row: Tables<"quick_checks">): StoredQuickCheck {
     reasons: row.reasons as QuickCheckReason[],
     totalPowerKw: row.total_power_kw,
     constantsVersion: row.constants_version,
+    constantValues: {
+      gridLimitKw: row.grid_limit_kw,
+      maxChargingPowerPerVehicleKw: row.max_charging_power_per_vehicle_kw,
+      baseLoadKw: row.base_load_kw,
+      chargingEfficiency: row.charging_efficiency,
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

@@ -191,6 +191,33 @@ export const de = {
       "Ob die Batterien genug Energie speichern können, prüft der Quick Check nicht.",
     ],
   },
+  saving: {
+    loading: "Ihr gespeicherter Check wird geladen …",
+    loadingFailed:
+      "Ihr gespeicherter Check konnte nicht geladen werden. Wenn Sie jetzt etwas ändern, beginnt ein neuer Check.",
+    states: {
+      none: "",
+      saving: "Wird gespeichert …",
+      saved: "Gespeichert",
+      failed: "Ihr Check konnte nicht gespeichert werden. Das Ergebnis gilt trotzdem.",
+      invalid: "Wird gespeichert, sobald alle Eingaben gültig sind.",
+      switchedOff: "Ihr Check wird zurzeit nicht gespeichert.",
+    },
+    retry: "Erneut versuchen",
+    delete: "Check löschen und neu beginnen",
+    deleted: "Ihr Check ist gelöscht.",
+    deletingFailed:
+      "Ihr Check konnte nicht gelöscht werden. Bitte versuchen Sie es noch einmal.",
+    confirmation: {
+      title: "Ihren Check löschen?",
+      description:
+        "Ihre Eingaben, das Ergebnis und die ID in Ihrem Browser werden endgültig gelöscht.",
+      confirm: "Löschen",
+      cancel: "Behalten",
+    },
+    notice:
+      "Nezra speichert Ihre Änderungen automatisch, damit Sie Ihren Check später wiederfinden: Ihre Eingaben, die Branche und das Ergebnis, ohne Namen und E-Mail-Adresse. Dafür legt Nezra beim ersten Speichern eine zufällige ID in Ihrem Browser ab. Zu dieser ID speichert der Server auch Ihre IP-Adresse und die Kennung Ihres Browsers. Der Check wird 12 Monate nach der letzten Änderung gelöscht. Die ID bleibt höchstens 400 Tage nach Ihrem letzten Besuch im Browser. Mit „Check löschen und neu beginnen“ löschen Sie beides sofort. Auf dem Server bleibt eine ID ohne Check höchstens 31 Tage.",
+  },
   errors,
 };
 

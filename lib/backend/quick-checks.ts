@@ -21,13 +21,17 @@ const UUID_PATTERN = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-/** Stores a new check for the visitor of the current request. */
+/**
+ * Stores a new check for the visitor of the current request. Repeating it with
+ * the same key after a lost answer changes this check instead of adding another.
+ */
 export async function createQuickCheck(
+  creationKey: string,
   values: QuickCheckValues,
 ): Promise<QuickCheckSaved | QuickCheckStorageFailure> {
   return asVisitor<QuickCheckSaved>(async (client, signal) => ({
     ok: true,
-    quickCheck: await queries.createQuickCheck(client, values, signal),
+    quickCheck: await queries.createQuickCheck(client, creationKey, values, signal),
   }));
 }
 
@@ -67,13 +71,29 @@ export async function deleteQuickCheck(
   });
 }
 
+/** Deletes all checks of the visitor permanently. Succeeds without any check or identity too. */
+export async function deleteAllQuickChecks(): Promise<
+  { ok: true } | { ok: false; error: "unavailable" }
+> {
+  const answer = await asVisitor<{ ok: true }>(async (client, signal, visitorId) => {
+    await queries.deleteAllQuickChecks(client, visitorId, signal);
+    return { ok: true };
+  });
+  if (answer.ok || answer.error === "no_visitor") return { ok: true };
+  return { ok: false, error: "unavailable" };
+}
+
 /**
  * Runs `action` with the session of the current request and turns every failure
  * into an error code, after at most 5 seconds. Logs the cause of `unavailable`,
  * so that callers can answer without revealing it.
  */
 async function asVisitor<Success extends { ok: true }>(
-  action: (client: Client, signal: AbortSignal) => Promise<Success | QuickCheckStorageFailure>,
+  action: (
+    client: Client,
+    signal: AbortSignal,
+    visitorId: string,
+  ) => Promise<Success | QuickCheckStorageFailure>,
 ): Promise<Success | QuickCheckStorageFailure> {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
 
@@ -82,7 +102,7 @@ async function asVisitor<Success extends { ok: true }>(
     const { data, error } = await client.auth.getClaims();
     if (error && !isSessionRejected(error)) throw error;
     if (!data) return { ok: false, error: "no_visitor" };
-    return action(client, signal);
+    return action(client, signal, data.claims.sub);
   }
 
   try {
@@ -117,6 +137,6 @@ function violatesForeignKey(error: unknown, constraint: string): boolean {
   );
 }
 
-function isUuid(id: unknown): id is string {
+export function isUuid(id: unknown): id is string {
   return typeof id === "string" && UUID_PATTERN.test(id);
 }

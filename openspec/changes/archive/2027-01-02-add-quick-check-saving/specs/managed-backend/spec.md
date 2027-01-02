@@ -20,7 +20,7 @@ local backend is running or its address is not a loopback address.
 - **AND** the command exits with status zero and did not contact the hosted
   project
 
-#### Scenario: No local backend
+#### Scenario: End-to-end test without a local backend
 
 - **GIVEN** no local backend is running
 - **WHEN** a developer runs `pnpm test:e2e`

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   createQuickCheck,
+  deleteAllQuickChecks,
   deleteQuickCheck,
   readLatestQuickCheck,
   updateQuickCheck,
@@ -14,6 +15,7 @@ import {
 
 const KEY = "sb_publishable_example";
 const ID = "3f0c3c0e-6a51-4b52-9d0e-0a3f5b1f7c11";
+const KEY_OF_CHECK = "8d3c6f0a-3f0e-4a86-9f5e-5d1f0c7a2b44";
 const ACCESS_TOKEN = [
   { alg: "HS256", typ: "JWT" },
   { sub: ID, exp: Math.floor(Date.now() / 1000) + 3600 },
@@ -47,13 +49,14 @@ const inputs = {
   consumptionKwhPer100Km: 16,
 };
 
-/** All four at once, so that the tests wait for each time limit only once. */
+/** All five at once, so that the tests wait for each time limit only once. */
 function callAllActions() {
   return Promise.all([
-    createQuickCheck(inputs),
+    createQuickCheck(KEY_OF_CHECK, inputs),
     readLatestQuickCheck(),
     updateQuickCheck(ID, inputs),
     deleteQuickCheck(ID),
+    deleteAllQuickChecks(),
   ]);
 }
 
@@ -107,10 +110,10 @@ function withValidSession(answer: RequestListener): RequestListener {
 async function expectUnavailable() {
   const startedAt = performance.now();
 
-  expect(await callAllActions()).toEqual(Array(4).fill({ ok: false, error: "unavailable" }));
+  expect(await callAllActions()).toEqual(Array(5).fill({ ok: false, error: "unavailable" }));
 
   expect(performance.now() - startedAt).toBeLessThan(6_000);
-  expect(log.match(/Accessing the quick checks failed/g)).toHaveLength(4);
+  expect(log.match(/Accessing the quick checks failed/g)).toHaveLength(5);
   expect(log).not.toContain(KEY);
   expect(log).not.toContain(ACCESS_TOKEN);
 }
@@ -131,7 +134,7 @@ describe("every action is unavailable and logs the cause when", () => {
     await expectUnavailable();
 
     expect(log).toMatch(/timeout/i);
-    expect(requests).toEqual(Array(4).fill("/auth/v1/user"));
+    expect(requests).toEqual(Array(5).fill("/auth/v1/user"));
   }, 10_000);
 
   test("the database never answers", async () => {
@@ -140,7 +143,7 @@ describe("every action is unavailable and logs the cause when", () => {
     await expectUnavailable();
 
     expect(log).toMatch(/timeout/i);
-    expect(requests.filter((url) => url.startsWith("/rest/v1/quick_checks"))).toHaveLength(4);
+    expect(requests.filter((url) => url.startsWith("/rest/v1/quick_checks"))).toHaveLength(5);
   }, 10_000);
 
   test("the database answers with an error", async () => {
@@ -160,11 +163,46 @@ describe("every action is unavailable and logs the cause when", () => {
 test("invalid input is rejected without a request", async () => {
   await start(() => {});
 
-  expect(await createQuickCheck({ ...inputs, vehicleCount: 0 })).toEqual({
+  expect(await createQuickCheck(KEY_OF_CHECK, { ...inputs, vehicleCount: 0 })).toEqual({
     ok: false,
     error: "invalid_input",
     errors: [{ field: "vehicleCount", code: "OUT_OF_RANGE" }],
   });
 
   expect(requests).toEqual([]);
+});
+
+test("an industry that is left out is rejected without a request", async () => {
+  await start(() => {});
+  const { industryId, ...withoutIndustry } = inputs;
+  expect(industryId).toBeDefined();
+
+  const unknown = { ok: false, error: "unknown_industry" };
+  expect(await createQuickCheck(KEY_OF_CHECK, withoutIndustry)).toEqual(unknown);
+  expect(await updateQuickCheck(ID, withoutIndustry)).toEqual(unknown);
+
+  expect(requests).toEqual([]);
+});
+
+test("more than two decimals are rejected, because the form could not restore them", async () => {
+  const precise = { ...inputs, kmPerDay: 80.125, consumptionKwhPer100Km: 16.001 };
+  const rejected = {
+    ok: false,
+    error: "invalid_input",
+    errors: [
+      { field: "kmPerDay", code: "TOO_MANY_DECIMALS" },
+      { field: "consumptionKwhPer100Km", code: "TOO_MANY_DECIMALS" },
+    ],
+  };
+
+  expect(await createQuickCheck(KEY_OF_CHECK, precise)).toEqual(rejected);
+  expect(await updateQuickCheck(ID, precise)).toEqual(rejected);
+});
+
+test.each([undefined, null, 1, "key"])("%s is no key for a new check", async (key) => {
+  expect(await createQuickCheck(key, inputs)).toEqual({
+    ok: false,
+    error: "invalid_input",
+    errors: [{ field: "creationKey", code: "INVALID_KEY" }],
+  });
 });

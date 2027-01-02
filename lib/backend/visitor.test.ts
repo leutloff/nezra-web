@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { ensureVisitor } from "./visitor";
+import { ensureVisitor, forgetVisitor } from "./visitor";
 
 const COOKIE = "sb-127-auth-token";
 const fetchMock = vi.fn<typeof fetch>();
@@ -26,7 +26,8 @@ afterEach(() => {
 function answer(status: number, body: object) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    // With this version, Supabase Auth puts the error code into `code`.
+    headers: { "content-type": "application/json", "x-supabase-api-version": "2024-01-01" },
   });
 }
 
@@ -94,4 +95,68 @@ test("a session that no longer exists is replaced by a new identity", async () =
   expect(await ensureVisitor()).toEqual({ ok: true });
 
   expect(requestedPaths()).toEqual(["/auth/v1/token", "/auth/v1/signup"]);
+});
+
+test("switched-off sign-ins are an outcome of their own, not an error", async () => {
+  fetchMock.mockImplementation(async () =>
+    answer(422, { code: "anonymous_provider_disabled", msg: "Anonymous sign-ins are disabled" }),
+  );
+
+  expect(await ensureVisitor()).toEqual({ ok: false, error: "switched_off" });
+
+  expect(requestedPaths()).toEqual(["/auth/v1/signup"]);
+  expect(console.error).not.toHaveBeenCalled();
+});
+
+test("a sign-in that never answers is cancelled, so that the next call starts a new one", async () => {
+  vi.useFakeTimers();
+  const signals: AbortSignal[] = [];
+  fetchMock.mockImplementationOnce(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init!.signal!;
+        signals.push(signal);
+        signal.addEventListener("abort", () => reject(signal.reason));
+      }),
+  );
+
+  const both = Promise.all([ensureVisitor(), ensureVisitor()]);
+  await vi.advanceTimersByTimeAsync(5_000);
+
+  expect(await both).toEqual(Array(2).fill({ ok: false, error: "unavailable" }));
+  expect(requestedPaths()).toEqual(["/auth/v1/signup"]);
+  expect(signals[0].aborted).toBe(true);
+
+  fetchMock.mockImplementation(async () =>
+    answer(200, {
+      access_token: "header.payload.signature",
+      refresh_token: randomUUID(),
+      token_type: "bearer",
+      expires_in: 3600,
+      user: { id: "visitor", is_anonymous: true },
+    }),
+  );
+  expect(await ensureVisitor()).toEqual({ ok: true });
+  expect(requestedPaths()).toEqual(["/auth/v1/signup", "/auth/v1/signup"]);
+});
+
+describe("forgetting the visitor", () => {
+  test.each<[string, () => Promise<Response>]>([
+    ["with a reachable server", async () => new Response(null, { status: 204 })],
+    ["without a connection", async () => Promise.reject(new TypeError("fetch failed"))],
+  ])("removes the session %s", async (_case, respond) => {
+    storeSession(Date.now() / 1000 + 3600);
+    fetchMock.mockImplementation(respond);
+
+    expect(await forgetVisitor()).toEqual({ ok: true });
+
+    expect(document.cookie).not.toContain(COOKIE);
+    expect(requestedPaths()).toEqual(["/auth/v1/logout"]);
+  });
+
+  test("succeeds without an identity and creates none", async () => {
+    expect(await forgetVisitor()).toEqual({ ok: true });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

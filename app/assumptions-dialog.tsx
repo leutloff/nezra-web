@@ -17,16 +17,24 @@ import {
   type AssumptionsView,
   type SourceView,
 } from "../lib/quick-check/assumptions-view";
+import type { QuickCheckConstants } from "../lib/quick-check/constants";
 import { NO_VALUE } from "../lib/quick-check/result-view";
 import type { QuickCheckOutcome } from "../lib/quick-check/run-quick-check";
 import { DecisionBadge } from "./decision-badge";
 import { useLanguage } from "./language-provider";
 
 /** The button that opens the explanation of `outcome`, and the explanation. */
-export function AssumptionsDialog({ outcome }: { outcome: QuickCheckOutcome }) {
+export function AssumptionsDialog({
+  outcome,
+  constants,
+}: {
+  outcome: QuickCheckOutcome;
+  /** The constants of `outcome`. */
+  constants?: QuickCheckConstants;
+}) {
   const { language, t } = useLanguage();
   const titleId = useId();
-  const view = toAssumptionsView(outcome, language);
+  const view = toAssumptionsView(outcome, language, constants);
 
   return (
     <Dialog>

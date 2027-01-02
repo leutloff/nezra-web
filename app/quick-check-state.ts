@@ -1,10 +1,13 @@
 import type { Industry } from "../lib/backend/industries";
-import type { VehicleClassId } from "../lib/quick-check/constants";
+import type { StoredQuickCheck } from "../lib/backend/quick-checks";
+import type { Language } from "../lib/i18n/language";
+import type { SavedConstants, VehicleClassId } from "../lib/quick-check/constants";
 import {
   classConsumption,
   emptyFormValues,
   emptyTour,
   fromIndustry,
+  fromStored,
   isEdited,
   isSameNumber,
   parseNumber,
@@ -15,6 +18,8 @@ import type { QuickCheckField, Tour } from "../lib/quick-check/validate-input";
 export interface QuickCheckState {
   /** The chosen industry with the values it had when it filled the form. */
   industry: Industry | null;
+  /** Its ID, which a restored check also has while the industries are not available. */
+  industryId: number | null;
   /** Chosen, but waiting for the visitor to confirm that it overwrites the inputs. */
   pendingIndustry: Industry | null;
   values: FormValues;
@@ -22,11 +27,16 @@ export interface QuickCheckState {
   visited: readonly QuickCheckField[];
   /** The visitor's own consumption that a vehicle class replaced. */
   replacedConsumption: string | null;
+  /** The constants of a restored check, until the visitor changes an input. */
+  savedConstants: SavedConstants | null;
+  /** Whether the visitor has changed an input or chosen an industry. */
+  isChanged: boolean;
 }
 
 export type QuickCheckAction =
   | { type: "industriesLoaded"; industries: Industry[] | null }
   | { type: "industryChosen"; industry: Industry }
+  | { type: "industryRejected"; id: number }
   | { type: "overwriteConfirmed" }
   | { type: "overwriteCancelled" }
   | { type: "tourChanged"; index: number; change: Partial<Tour> }
@@ -42,10 +52,13 @@ export type QuickCheckAction =
 
 const emptyState: QuickCheckState = {
   industry: null,
+  industryId: null,
   pendingIndustry: null,
   values: emptyFormValues,
   visited: [],
   replacedConsumption: null,
+  savedConstants: null,
+  isChanged: false,
 };
 
 /** The first industry fills the form; without industries, it is empty. */
@@ -53,8 +66,30 @@ export function initialState(industries: Industry[] | null): QuickCheckState {
   return industries?.length ? filledFrom(industries[0]) : emptyState;
 }
 
+/** The state for a check that was saved earlier. */
+export function restoredState(
+  check: StoredQuickCheck,
+  industries: Industry[] | null,
+  language: Language,
+): QuickCheckState {
+  const { constantsVersion, constantValues } = check;
+  return {
+    ...emptyState,
+    ...findIndustry(check.industryId, industries),
+    values: fromStored(check, language),
+    savedConstants: { constantsVersion, constantValues },
+  };
+}
+
+/** Keeps the ID while the industries are not available, and clears it if there is none. */
+function findIndustry(id: number | null, industries: Industry[] | null) {
+  if (!industries) return { industry: null, industryId: id };
+  const industry = industries.find((candidate) => candidate.id === id) ?? null;
+  return { industry, industryId: industry?.id ?? null };
+}
+
 function filledFrom(industry: Industry): QuickCheckState {
-  return { ...emptyState, industry, values: fromIndustry(industry) };
+  return { ...emptyState, industry, industryId: industry.id, values: fromIndustry(industry) };
 }
 
 export function quickCheckReducer(
@@ -64,21 +99,40 @@ export function quickCheckReducer(
   const { values } = state;
 
   function withValues(change: Partial<FormValues>): QuickCheckState {
-    return { ...state, values: { ...values, ...change } };
+    return {
+      ...state,
+      values: { ...values, ...change },
+      savedConstants: null,
+      isChanged: true,
+    };
+  }
+
+  function withIndustry(industry: Industry): QuickCheckState {
+    return { ...filledFrom(industry), isChanged: true };
   }
 
   switch (action.type) {
     case "industriesLoaded":
-      return state.industry || isEdited(values, null) ? state : initialState(action.industries);
+      if (state.industry) return state;
+      if (state.industryId !== null) {
+        return { ...state, ...findIndustry(state.industryId, action.industries) };
+      }
+      if (isEdited(values, null)) return state;
+      return { ...initialState(action.industries), isChanged: state.isChanged };
 
     case "industryChosen":
       if (action.industry.id === state.industry?.id) return state;
       return isEdited(values, state.industry)
         ? { ...state, pendingIndustry: action.industry }
-        : filledFrom(action.industry);
+        : withIndustry(action.industry);
+
+    case "industryRejected":
+      return action.id === state.industryId
+        ? { ...state, industry: null, industryId: null }
+        : state;
 
     case "overwriteConfirmed":
-      return state.pendingIndustry ? filledFrom(state.pendingIndustry) : state;
+      return state.pendingIndustry ? withIndustry(state.pendingIndustry) : state;
 
     case "overwriteCancelled":
       return { ...state, pendingIndustry: null };

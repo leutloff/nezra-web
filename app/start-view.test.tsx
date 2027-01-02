@@ -11,6 +11,8 @@ import {
 } from "./testing/open-start-page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("./quick-check-actions", async () => (await import("./testing/fake-backend")).actions);
+vi.mock("../lib/backend/visitor", async () => (await import("./testing/fake-backend")).visitor);
 
 const TEXTS = {
   de: {

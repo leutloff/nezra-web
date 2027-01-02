@@ -1,11 +1,11 @@
-# Spec Delta
+# quick-check-saving Specification
 
 ## Purpose
 
 Lets visitors leave the Quick Check and find it again without registering, tells
 them what is stored for that, and lets them delete it.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Save automatically
 
@@ -92,6 +92,24 @@ message MUST NOT reveal the cause.
 - **GIVEN** saving failed and the backend responds again
 - **WHEN** the visitor uses "Erneut versuchen"
 - **THEN** the current inputs are saved and the page says "Gespeichert"
+
+#### Scenario: Return to the same inputs
+
+- **GIVEN** saving 3 vehicles failed and the backend responds again
+- **WHEN** the visitor clears the number and enters 3 again
+- **THEN** the check is saved with 3 vehicles
+
+#### Scenario: Answer lost
+
+- **GIVEN** the backend stored a new check, but its answer was lost
+- **WHEN** the visitor tries again or changes an input
+- **THEN** the visitor has one check with the current inputs
+
+#### Scenario: Sign-in without an answer
+
+- **GIVEN** the request for a new identity got no answer and saving failed
+- **WHEN** the backend responds again and the visitor tries again
+- **THEN** a new request is sent and the check is saved
 
 #### Scenario: Check deleted elsewhere
 
@@ -230,10 +248,10 @@ constants apply.
 
 ### Requirement: Delete and start again
 
-Once a check is saved, the page SHALL offer to delete it. After a confirmation,
-all data of the visitor is deleted, the form starts as for a new visitor, and
-the page says that the check is deleted. Nothing is saved again before the next
-change.
+Once a check is saved, or may be saved because the answer to a save was lost, the
+page SHALL offer to delete it. After a confirmation, all data of the visitor is
+deleted, the form starts as for a new visitor, and the page says that the check
+is deleted. Nothing is saved again before the next change.
 
 #### Scenario: Confirm
 
@@ -265,6 +283,18 @@ change.
   stay
 - **AND** the visitor can try again
 
+#### Scenario: Change during a deletion that fails halfway
+
+- **GIVEN** the visitor changes an input while the deletion is running
+- **WHEN** the checks are deleted, but the identity cannot be removed
+- **THEN** no check is stored before the next change
+
+#### Scenario: Delete after a lost answer
+
+- **GIVEN** the backend stored the first check, but its answer was lost
+- **WHEN** the visitor deletes the check
+- **THEN** no check of the visitor is stored any more
+
 #### Scenario: Nothing saved
 
 - **WHEN** a new visitor has not changed anything
@@ -274,14 +304,17 @@ change.
 
 The page SHALL always show a short notice, without a click and before anything is
 stored. It MUST say that changes are saved automatically and why, what is stored,
-that a random ID is kept in the browser, how long check and ID are kept, and how
-to delete them. It MUST NOT ask for consent.
+that a random ID is kept in the browser, that the server stores the IP address
+and the browser identification with this ID, how long check and ID are kept, and
+how to delete them. It MUST NOT ask for consent.
 
 #### Scenario: Read the notice
 
 - **WHEN** a new visitor opens `/`
 - **THEN** the notice names the inputs, the industry and the result as stored,
   and says that name and email address are not
+- **AND** it says that the server stores the IP address and the browser
+  identification with the ID
 - **AND** it says that the check is deleted 12 months after the last change, and
   that the ID stays in the browser for at most 400 days after the last visit
 - **AND** it names "Check löschen und neu beginnen" as the way to delete both,
